@@ -565,6 +565,12 @@ button {
   display: block;
 }
 
+.dossier-stamp.is-easter {
+  background: #a8712a;
+  color: #fff9ec;
+  box-shadow: 0 0 0 2px #784d18;
+}
+
 #avatar {
   display: block;
   width: 128px;

@@ -307,12 +307,139 @@ window.RIFT_GEN = (() => {
     };
   }
 
-  function generateCard({ mode = 'random', seed, customName = '', dailyDate = '' } = {}) {
+  // 构建跨界致敬彩蛋人物卡（保留完整三步揭晓与十档六维格式）
+  function buildEasterEggCard(egg, { mode = 'random', seed, customName = '', dailyDate = '' }) {
+    const rootRng = createRNG(seed);
+    const aspect = ASPECTS[egg.aspect] || ASPECTS.void;
+    const tierIdx = Math.max(0, Math.min(TIERS.length - 1, egg.tier));
+    const tierObj = TIERS[tierIdx];
+
+    const rarityIndex = Math.max(0, RARITIES.findIndex(r => r.id === egg.rarityId));
+    const rarity = RARITIES[rarityIndex] || RARITIES[3];
+
+    const statIndices = egg.stats.split('').map(ch => {
+      const n = parseInt(ch, 10);
+      return Number.isNaN(n) ? 4 : Math.max(0, Math.min(9, n));
+    });
+    const stats = statIndices.map(v => STAT_GRADES[v]);
+
+    const purity = Math.min(99.9, Math.round((93.5 + rootRng.next() * 6.4) * 10) / 10);
+    const overflowAxes = [];
+    let sumVal = 0;
+    for (let i = 0; i < 6; i++) {
+      sumVal += statIndices[i];
+      if (statIndices[i] >= 9) overflowAxes.push(STAT_LABELS[i]);
+    }
+
+    let threat = { label: '警戒 · 战术级核心战力', cls: 'th-mid' };
+    if (overflowAxes.length > 0) {
+      threat = { label: `⚠ 破格 · ${overflowAxes[0]}击穿量表`, cls: 'th-break' };
+    } else if (tierIdx >= 5 || statIndices[0] >= 8) {
+      threat = { label: '终焉 · 观测站最高戒备', cls: 'th-cat' };
+    } else if (tierIdx === 4 || statIndices[0] >= 6 || statIndices[2] >= 7) {
+      threat = { label: '天灾 · 足以改写一城气象', cls: 'th-high' };
+    } else if (tierIdx <= 1 && statIndices[0] <= 2) {
+      threat = { label: '奇遇 · 平行次元来客', cls: 'th-low' };
+    }
+
+    const serialNum = String((seed % 899999) + 100000);
+    const traveler = {
+      name: egg.name,
+      isCustom: mode === 'name',
+      raceId: 'easter',
+      raceName: egg.race,
+      traitId: 'easter',
+      traitName: egg.trait,
+      realmId: 'easter',
+      realmName: egg.realm,
+      realmCode: 'SP',
+      job: egg.job || '',
+      wakePlace: egg.wakePlace,
+      serial: `SP-${serialNum}`,
+      easterEggId: egg.id,
+      avatar: { raceId: 'easter' },
+    };
+
+    const core = {
+      idx: -1,
+      tier: tierIdx,
+      aspect: aspect.id,
+      name: egg.powerName,
+      desc: egg.powerDesc,
+      stats: egg.stats,
+      tags: '',
+      note: egg.powerNote || '',
+    };
+
+    return {
+      mode,
+      seed,
+      code: seedToCode(seed),
+      customName: mode === 'name' ? window.RIFT_PRNG.normalizeName(customName) : '',
+      dailyDate,
+      isEasterEgg: true,
+      easterEggId: egg.id,
+      traveler,
+      core,
+      tierObj,
+      aspect,
+      trigger: egg.trigger || null,
+      cost: egg.cost || null,
+      boost: egg.boost || null,
+      phenomenon: egg.phenomenon || null,
+      purity,
+      stats,
+      statValues: statIndices,
+      oneIn: Math.max(rarity.minOneIn, Math.round(rarity.minOneIn * (1.1 + rootRng.next() * 0.5))),
+      rarity,
+      rarityIndex,
+      title: egg.title || '',
+      story: egg.story,
+      assessment: {
+        threat,
+        scene: egg.scene,
+        weakness: egg.weakness,
+        verdict: egg.verdict,
+        overflowAxes,
+        totalScore: Math.round((sumVal / 54) * 100),
+      },
+    };
+  }
+
+  function generateCard({ mode = 'random', seed, customName = '', dailyDate = '', easterEggId = '' } = {}) {
     let finalSeed = seed;
     if (mode === 'name') {
       finalSeed = nameToSeed(customName);
     } else if (finalSeed == null) {
       finalSeed = window.RIFT_PRNG.randomSeed();
+    }
+
+    const eggsApi = window.RIFT_EASTER_EGGS;
+    if (eggsApi) {
+      // 1) 从本地记录或指定 ID 恢复彩蛋卡
+      if (easterEggId) {
+        const matchedById = eggsApi.findById(easterEggId);
+        if (matchedById) {
+          return buildEasterEggCard(matchedById, { mode, seed: finalSeed, customName, dailyDate });
+        }
+      }
+      // 2) 「测测我的能力」输入彩蛋角色名/英文名/常用别名精准唤出
+      if (mode === 'name') {
+        const matched = eggsApi.findByName(customName);
+        if (matched) {
+          return buildEasterEggCard(matched, { mode: 'name', seed: finalSeed, customName, dailyDate });
+        }
+      }
+      // 3) 「漫游观测」约 4.5% 惊喜偶遇（基于 seed 确定性派生，分享 #code 链接可完美复现！）
+      if (mode === 'random') {
+        const eggRollRng = createRNG(finalSeed).fork('easter');
+        if (eggRollRng.next() < 0.045) {
+          const picked = eggsApi.pickRandom(createRNG(finalSeed).fork('easterPick'));
+          if (picked) {
+            return buildEasterEggCard(picked, { mode: 'random', seed: finalSeed, customName: '', dailyDate });
+          }
+        }
+      }
     }
 
     const rootRng = createRNG(finalSeed);

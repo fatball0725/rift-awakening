@@ -100,7 +100,7 @@
 
   function recordCard(card) {
     archive.total += 1;
-    if (!archive.cores.includes(card.core.idx)) {
+    if (card.core.idx >= 0 && !archive.cores.includes(card.core.idx)) {
       archive.cores.push(card.core.idx);
     }
     if (card.oneIn > archive.bestOneIn) {
@@ -113,6 +113,7 @@
       seed: card.seed,
       customName: card.customName,
       dailyDate: card.dailyDate,
+      easterEggId: card.easterEggId || '',
       code: card.code,
       powerName: card.core.name,
       travelerName: card.traveler.name,
@@ -160,13 +161,13 @@
           <span>${escapeHtml(item.aspectName)} · ${escapeHtml(item.tierShort)}</span>
         </div>
         <div class="mini-name">「${escapeHtml(item.powerName)}」</div>
-        <div class="mini-meta">${escapeHtml(item.travelerName)} · ${escapeHtml(item.realmName)}</div>
+        <div class="mini-meta">${item.easterEggId ? '✦ ' : ''}${escapeHtml(item.travelerName)} · ${escapeHtml(item.realmName)}</div>
       `;
       const openItem = () => {
         window.RIFT_AUDIO.playClick();
         const restored = item.mode === 'daily'
           ? window.RIFT_GEN.getDailyStrongest(item.dailyDate)
-          : window.RIFT_GEN.generateCard({ mode: item.mode, seed: item.seed, customName: item.customName });
+          : window.RIFT_GEN.generateCard({ mode: item.mode, seed: item.seed, customName: item.customName, easterEggId: item.easterEggId || '' });
         inspectCardImmediately(restored);
         stageEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       };
@@ -301,7 +302,11 @@
     }
     rowPlace.textContent = card.traveler.wakePlace;
 
-    if (card.mode === 'daily') {
+    dossierStamp.classList.remove('is-easter');
+    if (card.isEasterEgg) {
+      dossierStamp.textContent = '✦ 跨界彩蛋档案 ✦';
+      dossierStamp.classList.add('show', 'is-easter');
+    } else if (card.mode === 'daily') {
       dossierStamp.textContent = `今日最强 · #1 / ${window.RIFT_GEN.DAILY_COHORT_SIZE.toLocaleString()}`;
       dossierStamp.classList.add('show');
     } else if (card.mode === 'name') {
@@ -325,7 +330,9 @@
     powerDesc.textContent = card.core.desc;
     powerNote.textContent = card.core.note ? `“${card.core.note}”` : '';
     cardCode.textContent = '手记码 待定格';
-    cardModeTag.textContent = card.mode === 'daily' ? `UTC ${card.dailyDate}` : card.mode === 'name' ? '专属共鸣' : '漫游观测';
+    cardModeTag.textContent = card.isEasterEgg
+      ? (card.mode === 'name' ? '跨界彩蛋 · 专属唤出' : '跨界彩蛋 · 随机偶遇')
+      : card.mode === 'daily' ? `UTC ${card.dailyDate}` : card.mode === 'name' ? '专属共鸣' : '漫游观测';
   }
 
   function populateStep3(card) {
@@ -744,4 +751,5 @@
   if (modalPoolEl) modalPoolEl.textContent = String(window.RIFT_DATA.CORES.length);
   renderArchive();
   checkUrlHash();
+  window.addEventListener('hashchange', checkUrlHash);
 })();
