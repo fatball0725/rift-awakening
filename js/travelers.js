@@ -406,6 +406,46 @@ window.RIFT_TRAVELERS = (() => {
     '#d98b54', '#a887c7', '#4ea8a8', '#332a24', '#c95778',
   ];
 
+  // 36 种与 32x32 像素头像真实一一对应的外貌/装饰特征（高多样性、低重复）
+  const TRAITS = [
+    { id: 'eyepatch',         name: '独眼',           conflictAcc: [1, 2, 3] },
+    { id: 'albino',           name: '白化病',         conflictAcc: [] },
+    { id: 'heterochromia',    name: '虹膜异色',       conflictAcc: [2, 3] },
+    { id: 'scar_eye',         name: '左眼一道旧刀疤', conflictAcc: [2, 3] },
+    { id: 'bandaid',          name: '鼻梁贴着创可贴', conflictAcc: [2] },
+    { id: 'dark_circles',     name: '黑眼圈很重',     conflictAcc: [2] },
+    { id: 'tear_mole',        name: '眼角有颗泪痣',   conflictAcc: [2] },
+    { id: 'freckles',         name: '脸颊带点雀斑',   conflictAcc: [] },
+    { id: 'silver_hair',      name: '少年白发',       conflictAcc: [] },
+    { id: 'white_streak',     name: '额前挑染一缕白发', conflictAcc: [] },
+    { id: 'frosted_tips',     name: '发梢泛着霜白',   conflictAcc: [] },
+    { id: 'sunglasses',       name: '常年戴着黑墨镜', conflictAcc: [1, 2, 3] },
+    { id: 'glasses',          name: '架着圆框旧眼镜', conflictAcc: [1, 2, 3] },
+    { id: 'monocle',          name: '右眼戴单片眼镜', conflictAcc: [1, 2, 3] },
+    { id: 'headphones',       name: '头戴老式监听耳机', conflictAcc: [4] },
+    { id: 'beanie',           name: '总戴着一顶毛线帽', conflictAcc: [] },
+    { id: 'scarf',            name: '颈间缠着厚围巾', conflictAcc: [6] },
+    { id: 'ahoge',            name: '头顶翘着一撮呆毛', conflictAcc: [] },
+    { id: 'earring',          name: '耳畔坠着金耳环', conflictAcc: [7] },
+    { id: 'star_pin',         name: '发间别着星芒发卡', conflictAcc: [5] },
+    { id: 'headband',         name: '额头系着旧布头带', conflictAcc: [] },
+    { id: 'straw',            name: '嘴角叼着一根草茎', conflictAcc: [] },
+    { id: 'mask',             name: '戴着素色防尘口罩', conflictAcc: [] },
+    { id: 'cheek_gauze',      name: '左颊贴着白色纱布', conflictAcc: [] },
+    { id: 'flower_hair',      name: '鬓边别着一朵小花', conflictAcc: [5] },
+    { id: 'paper_crane',      name: '头顶停着一只纸鹤', conflictAcc: [] },
+    { id: 'gold_eyes',        name: '眼底泛着金色星辉', conflictAcc: [2] },
+    { id: 'crimson_eyes',     name: '绯红如玉的双瞳', conflictAcc: [2] },
+    { id: 'squint_smile',     name: '总是眯着眼微笑', conflictAcc: [2] },
+    { id: 'smirk',            name: '嘴角常带一丝冷笑', conflictAcc: [] },
+    { id: 'birthmark',        name: '右颊有一块浅胎记', conflictAcc: [] },
+    { id: 'teary_eyes',       name: '眼下泛着微红哭痕', conflictAcc: [2] },
+    { id: 'brow_piercing',    name: '眉骨镶着银色眉钉', conflictAcc: [2] },
+    { id: 'all_black',        name: '一袭漆黑长衣',   conflictAcc: [] },
+    { id: 'all_white',        name: '常年穿着象牙白袍', conflictAcc: [] },
+    { id: 'firefly_shoulder', name: '肩头停着微光萤火', conflictAcc: [] },
+  ];
+
   // 文艺感现实人名池（小众姓氏 / 无姓氏单名 / 安静清冷的欧美名 / 仿生人自由代号）
   const CN_RARE_SURNAMES = ['谈', '岑', '闻', '容', '戚', '纪', '阮', '晏', '郁', '舒', '祁', '喻', '池', '简', '黎', '商', '虞', '辛', '颜', '莫', '温', '姜', '谢', '苏'];
   const CN_QUIET_GIVEN = [
@@ -558,11 +598,17 @@ window.RIFT_TRAVELERS = (() => {
     const hairObj = rng.pick(HAIR_COLORS);
     const outfitObj = rng.pick(OUTFIT_COLORS);
     const leftEye = rng.pick(EYE_COLORS);
-    const isHeterochromia = rng.next() < 0.14;
+    const isHeterochromia = rng.next() < 0.08;
     const rightEye = isHeterochromia ? rng.pick(EYE_COLORS) : leftEye;
+    const trait = rng.pick(TRAITS);
+
+    // 眼罩(3)专属留给「独眼」特征，普通随机配饰仅在 1/2/4/5/6/7 中偶发
+    let accessory = rng.next() < 0.24 ? rng.pick([1, 2, 4, 5, 6, 7]) : 0;
+    if (trait.conflictAcc.includes(accessory)) accessory = 0;
 
     const avatar = {
       raceId: race.id,
+      traitId: trait.id,
       bg: realm.bg,
       bgAccent: realm.accent,
       skin: skinObj.base,
@@ -574,21 +620,130 @@ window.RIFT_TRAVELERS = (() => {
       eyeStyle: rng.int(0, 4),
       eyeLeft: leftEye,
       eyeRight: rightEye,
-      accessory: rng.next() < 0.46 ? rng.int(1, 7) : 0,
+      accessory,
       outfitColor: outfitObj.base,
       outfitLo: outfitObj.lo,
       accentColor: rng.pick(ACCENT_COLORS),
       outfitStyle: rng.int(0, 5),
-      blush: rng.next() < 0.30,
+      blush: rng.next() < 0.28,
       hornColor: rng.pick(['#473830', '#d9c8a9', '#8f394c', '#2b2429', '#b88b3b']),
       ledColor: rng.pick(['#5cd6d6', '#ffd24c', '#ff6b6b', '#8ce667', '#c48aff']),
     };
+
+    // 根据抽到的「特征」精确同步像素画外貌，保证图与文 100% 吻合！
+    switch (trait.id) {
+      case 'eyepatch':
+        avatar.accessory = 3;
+        break;
+      case 'albino':
+        avatar.skin = '#fff5ee';
+        avatar.skinShade = '#ead9cf';
+        avatar.hairColor = '#faf8f5';
+        avatar.hairHi = '#ffffff';
+        avatar.hairLo = '#dcd8d2';
+        avatar.eyeLeft = '#cc5268';
+        avatar.eyeRight = '#cc5268';
+        if (avatar.eyeStyle === 1) avatar.eyeStyle = 0;
+        break;
+      case 'heterochromia': {
+        const pairs = [
+          ['#3278b8', '#e0a224'],
+          ['#c43b3b', '#49b8c9'],
+          ['#4b9442', '#7d52b0'],
+          ['#d96b27', '#3278b8'],
+          ['#cf6590', '#34947a'],
+        ];
+        const [eL, eR] = rng.pick(pairs);
+        avatar.eyeLeft = eL;
+        avatar.eyeRight = eR;
+        if (avatar.eyeStyle === 1) avatar.eyeStyle = 0;
+        break;
+      }
+      case 'silver_hair':
+        avatar.hairColor = '#f2f1ed';
+        avatar.hairHi = '#ffffff';
+        avatar.hairLo = '#c9c6be';
+        break;
+      case 'white_streak':
+        if (avatar.hairColor === '#f7f5f0' || avatar.hairColor === '#d8dbe3') {
+          avatar.hairColor = '#282530';
+          avatar.hairHi = '#464154';
+          avatar.hairLo = '#16141a';
+        }
+        break;
+      case 'frosted_tips':
+        if (avatar.hairColor === '#f7f5f0') {
+          avatar.hairColor = '#3a4259';
+          avatar.hairHi = '#5a6687';
+          avatar.hairLo = '#232838';
+        }
+        break;
+      case 'sunglasses':
+        avatar.accessory = 2;
+        break;
+      case 'glasses':
+        avatar.accessory = 1;
+        break;
+      case 'headphones':
+        avatar.accessory = 4;
+        break;
+      case 'beanie':
+        avatar.hairStyle = 7;
+        break;
+      case 'scarf':
+        avatar.accessory = 6;
+        break;
+      case 'earring':
+        avatar.accessory = 7;
+        break;
+      case 'star_pin':
+        avatar.accessory = 5;
+        break;
+      case 'gold_eyes':
+        avatar.eyeLeft = '#e6ac2e';
+        avatar.eyeRight = '#e6ac2e';
+        if (avatar.eyeStyle === 1) avatar.eyeStyle = 0;
+        break;
+      case 'crimson_eyes':
+        avatar.eyeLeft = '#c4353b';
+        avatar.eyeRight = '#c4353b';
+        if (avatar.eyeStyle === 1) avatar.eyeStyle = 0;
+        break;
+      case 'squint_smile':
+        avatar.eyeStyle = 1;
+        avatar.blush = true;
+        break;
+      case 'dark_circles':
+        avatar.eyeStyle = 2;
+        avatar.blush = false;
+        break;
+      case 'all_black':
+        avatar.outfitColor = '#1c1a1f';
+        avatar.outfitLo = '#0f0e12';
+        avatar.accentColor = '#3a3540';
+        break;
+      case 'all_white':
+        avatar.outfitColor = '#f4eee0';
+        avatar.outfitLo = '#d9cfba';
+        avatar.accentColor = '#d9b566';
+        break;
+      case 'ahoge':
+      case 'paper_crane':
+      case 'headband':
+        // 避免与毛线帽遮挡
+        if (avatar.hairStyle === 7) avatar.hairStyle = rng.pick([0, 1, 2, 3, 6, 9, 11]);
+        break;
+      default:
+        break;
+    }
 
     return {
       name,
       isCustom: Boolean(customName && customName.trim()),
       raceId: race.id,
       raceName: race.name,
+      traitId: trait.id,
+      traitName: trait.name,
       realmId: realm.id,
       realmName: realm.name,
       realmCode: realm.code,

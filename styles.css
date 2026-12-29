@@ -674,7 +674,8 @@ button {
 .emblem-box {
   position: relative;
   margin: 12px 0;
-  height: 150px;
+  width: 100%;
+  aspect-ratio: 100 / 45;
   background: #f2ead9;
   box-shadow: inset 0 0 0 2px #d7c9ae;
 }
@@ -1148,11 +1149,404 @@ button {
   to { transform: scale(1); }
 }
 
-@media (max-width: 720px) {
-  .brand h1 { font-size: 30px; }
-  .main-cta, .step-cta { font-size: 21px; padding: 9px 22px; }
-  .stage-inner { min-height: 540px; }
-  .power-name { font-size: 25px; line-height: 34px; }
-  .radar-wrap, #radar { width: 276px; height: 276px; }
-  .slot-power, .slot-stats { min-height: 180px; }
+/* 仅针对真正手机竖屏（≤520px）：不改卡片结构比例，只微调字号与单行防折行 */
+@media (max-width: 520px) {
+  .wrap {
+    padding: 0 10px;
+  }
+
+  .px-box {
+    box-shadow:
+      0 -2px 0 0 var(--border),
+      0 2px 0 0 var(--border),
+      -2px 0 0 0 var(--border),
+      2px 0 0 0 var(--border);
+  }
+
+  .topbar {
+    padding: 12px 2px 10px;
+    margin-bottom: 10px;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .brand h1 {
+    font-size: 26px;
+    letter-spacing: 2px;
+  }
+
+  .brand .sub {
+    font: 13px/18px var(--f10);
+  }
+
+  .top-actions {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 6px;
+    justify-content: space-between;
+  }
+
+  .pill-btn {
+    font: 13px/20px var(--f10);
+    padding: 4px 7px;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  .stage {
+    margin: 2px 0;
+  }
+
+  .stage-inner {
+    min-height: 460px;
+  }
+
+  .dock {
+    bottom: 16px;
+    gap: 9px;
+    padding: 0 8px;
+  }
+
+  .status-line {
+    font: 14px/20px var(--f10);
+    padding: 2px 8px;
+    min-height: 22px;
+  }
+
+  .main-cta, .step-cta {
+    font: 19px/28px var(--f12);
+    padding: 8px 22px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .mode-tabs {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .mode-tab {
+    flex: 1;
+    font: 13px/20px var(--f10);
+    padding: 5px 4px;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  .px-input {
+    width: min(260px, 86vw);
+    font: 15px/22px var(--f10);
+    padding: 5px 10px;
+  }
+
+  .daily-pill {
+    font: 13px/20px var(--f10);
+    padding: 4px 8px;
+    white-space: nowrap;
+  }
+
+  .hint-small {
+    font: 12px/18px var(--f10);
+    padding: 1px 6px;
+  }
+
+  .step-tracker {
+    flex-wrap: nowrap;
+    gap: 4px;
+    padding: 12px 6px 2px;
+    font: 12px/18px var(--f10);
+  }
+
+  .st-node {
+    padding: 2px 6px;
+    white-space: nowrap;
+  }
+
+  .st-sep {
+    font-size: 11px;
+    letter-spacing: -2px;
+  }
+
+  .overlay {
+    padding: 12px 10px 22px;
+    gap: 14px;
+  }
+
+  .spread {
+    gap: 14px;
+  }
+
+  .kbd-hint {
+    display: none;
+  }
+
+  .step-sub-acts {
+    font: 13px/20px var(--f10);
+  }
+
+  /* 保持原版精致卡片比例，不拉成过宽条状 */
+  .dossier {
+    width: min(296px, 100%);
+    padding-bottom: 12px;
+  }
+
+  .dossier-head {
+    font: 14px/26px var(--f10);
+  }
+
+  .dossier-serial {
+    font: 13px/18px var(--f10);
+    margin: 6px 10px;
+  }
+
+  .dossier-stamp {
+    font: 13px/18px var(--f10);
+    margin-bottom: 6px;
+  }
+
+  #avatar {
+    width: 112px;
+    height: 112px;
+    margin-bottom: 8px;
+  }
+
+  .traveler-name {
+    font: 21px/28px var(--f12);
+    margin-bottom: 6px;
+  }
+
+  .dossier-row {
+    grid-template-columns: 3.4em minmax(0, 1fr);
+    gap: 6px;
+    margin: 0 12px;
+    padding: 4px 0;
+    font: 14px/21px var(--f10);
+  }
+
+  .ability-card {
+    width: min(360px, 100%);
+    padding: 13px;
+  }
+
+  .slot-power {
+    width: min(360px, 100%);
+    min-height: 150px;
+  }
+
+  .slot-stats {
+    width: min(320px, 100%);
+    min-height: 140px;
+  }
+
+  .blank-slot {
+    padding: 18px 14px;
+    gap: 6px;
+  }
+
+  .blank-num {
+    font: 13px/18px var(--f12);
+  }
+
+  .blank-title {
+    font: 18px/24px var(--f12);
+  }
+
+  .blank-desc {
+    font: 13px/20px var(--f10);
+  }
+
+  .rarity-badge {
+    font: 18px/26px var(--f12);
+    padding: 1px 8px;
+    white-space: nowrap;
+  }
+
+  .aspect-chip {
+    font: 14px/20px var(--f10);
+    white-space: nowrap;
+  }
+
+  .purity-tag {
+    font: 12px/18px var(--f10);
+  }
+
+  .power-name {
+    font: 22px/30px var(--f12);
+  }
+
+  .power-title {
+    font: 13px/19px var(--f10);
+  }
+
+  .power-desc {
+    margin: 8px 0 8px;
+    font: 15px/23px var(--f10);
+  }
+
+  .power-note {
+    margin: 2px 0 10px;
+    padding: 4px 8px 4px 10px;
+    font: 14px/21px var(--f10);
+  }
+
+  .affix-veil {
+    padding: 10px 8px;
+    font: 13px/19px var(--f10);
+  }
+
+  .affix-list {
+    gap: 6px;
+    margin-bottom: 10px;
+    font: 14px/21px var(--f10);
+  }
+
+  .afx-tag {
+    font: 13px/19px var(--f10);
+    padding: 0 5px;
+  }
+
+  .story-quote {
+    font: 13px/20px var(--f10);
+    padding-top: 6px;
+  }
+
+  .card-foot {
+    font: 12px/18px var(--f10);
+    margin-top: 8px;
+  }
+
+  .stats-col {
+    width: min(320px, 100%);
+  }
+
+  .radar-wrap, #radar {
+    width: 248px;
+    height: 248px;
+  }
+
+  .radar-wrap {
+    margin: 26px auto 32px;
+  }
+
+  .ax-lbl {
+    font: 12px/16px var(--f10);
+  }
+
+  .ax-lbl b {
+    font: 18px/20px var(--f12);
+  }
+
+  .ax-lbl b.breakout {
+    font-size: 20px;
+  }
+
+  .assess-box {
+    padding: 9px 10px;
+    gap: 4px;
+  }
+
+  .assess-threat {
+    font: 13px/19px var(--f12);
+    padding: 1px 7px;
+  }
+
+  .assess-row {
+    grid-template-columns: 2.6em minmax(0, 1fr);
+    font: 14px/20px var(--f10);
+  }
+
+  .assess-verdict {
+    font: 13px/20px var(--f10);
+  }
+
+  .result-actions {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .result-actions .px-btn {
+    flex: 1;
+    font: 14px/22px var(--f12);
+    padding: 6px 6px;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  .archive-sec {
+    margin: 20px 0 36px;
+  }
+
+  .archive-head {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .archive-head h2 {
+    font: 20px/26px var(--f12);
+  }
+
+  .archive-stats {
+    width: 100%;
+    gap: 8px 10px;
+    font: 13px/20px var(--f10);
+    align-items: center;
+  }
+
+  .history-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .mini-top {
+    font: 13px/18px var(--f10);
+  }
+
+  .mini-name {
+    font: 18px/24px var(--f12);
+  }
+
+  .mini-meta {
+    font: 13px/18px var(--f10);
+  }
+
+  .modal-box {
+    padding: 14px 16px;
+  }
+
+  .modal-head h3 {
+    font: 19px/26px var(--f12);
+  }
+
+  .modal-box h4 {
+    font: 16px/22px var(--f12);
+  }
+
+  .modal-box p, .modal-box li, .rate-table {
+    font: 14px/21px var(--f10);
+  }
+}
+
+@media (max-width: 390px) {
+  .pill-btn {
+    font-size: 12px;
+    padding: 4px 5px;
+  }
+
+  .mode-tab {
+    font-size: 12px;
+    padding: 5px 3px;
+  }
+
+  .st-node {
+    font-size: 11px;
+    padding: 2px 5px;
+  }
+
+  .result-actions .px-btn {
+    font-size: 13px;
+    padding: 6px 4px;
+  }
 }

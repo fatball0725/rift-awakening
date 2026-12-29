@@ -86,8 +86,8 @@ window.RIFT_RENDER = (() => {
 
     function resize() {
       const rect = sceneCanvas.parentElement.getBoundingClientRect();
-      const cw = Math.max(320, Math.floor(rect.width));
-      const ch = Math.max(540, Math.floor(rect.height));
+      const cw = Math.max(300, Math.floor(rect.width));
+      const ch = Math.max(420, Math.floor(rect.height));
       W = Math.max(80, Math.floor(cw / PIXEL_SCALE));
       H = Math.max(120, Math.floor(ch / PIXEL_SCALE));
 
@@ -778,9 +778,41 @@ window.RIFT_RENDER = (() => {
       px(ctx, 18, 14, '#ffffff', 1, 1);
     }
 
-    // 嘴巴
-    px(ctx, 15, 18, a.skinShade, 2, 1);
-    px(ctx, 15, 18, '#9e5c52', 2, 1);
+    // 嘴巴（smirk 特征为不对称冷笑）
+    if (a.traitId === 'smirk') {
+      px(ctx, 14, 18, '#874c45', 3, 1);
+      px(ctx, 17, 17, '#874c45', 1, 1);
+    } else {
+      px(ctx, 15, 18, '#9e5c52', 2, 1);
+    }
+
+    // 特征面部微细节（刀疤、黑眼圈、泪痣、雀斑、胎记、哭痕、眉钉）
+    if (a.traitId === 'dark_circles') {
+      px(ctx, 11, 16, '#6e6478', 3, 1);
+      px(ctx, 18, 16, '#6e6478', 3, 1);
+    } else if (a.traitId === 'teary_eyes') {
+      px(ctx, 11, 16, '#e08b96', 3, 1);
+      px(ctx, 18, 16, '#e08b96', 3, 1);
+      px(ctx, 11, 17, '#9cd4e8', 1, 1);
+      px(ctx, 20, 17, '#9cd4e8', 1, 1);
+    } else if (a.traitId === 'tear_mole') {
+      px(ctx, 20, 16, '#362720', 1, 1);
+    } else if (a.traitId === 'freckles') {
+      px(ctx, 11, 16, '#9c6848', 1, 1);
+      px(ctx, 13, 17, '#9c6848', 1, 1);
+      px(ctx, 18, 17, '#9c6848', 1, 1);
+      px(ctx, 20, 16, '#9c6848', 1, 1);
+      px(ctx, 15, 16, '#9c6848', 1, 1);
+    } else if (a.traitId === 'birthmark') {
+      px(ctx, 19, 16, '#b57b78', 2, 2);
+      px(ctx, 20, 18, '#b57b78', 1, 1);
+    } else if (a.traitId === 'scar_eye') {
+      pxLine(ctx, 11, 11, 14, 18, '#9e4742');
+      px(ctx, 12, 12, '#c96b65', 1, 1);
+    } else if (a.traitId === 'brow_piercing') {
+      px(ctx, 19, 11, '#e6edf2', 1, 1);
+      px(ctx, 21, 11, '#c4cfd9', 1, 1);
+    }
 
     // 12 种带层次与高光的像素发型
     const hc = a.hairColor;
@@ -942,6 +974,72 @@ window.RIFT_RENDER = (() => {
       // 金色小耳环
       px(ctx, 9, 17, '#e3b24c', 1, 2);
       px(ctx, 22, 17, '#e3b24c', 1, 2);
+    }
+
+    // 专属特征顶层像素覆盖（确保清晰醒目不被头发或衣领遮挡）
+    const tid = a.traitId;
+    if (tid === 'white_streak') {
+      // 左额一缕醒目白发挑染
+      px(ctx, 11, 7, '#ffffff', 2, 5);
+      px(ctx, 10, 11, '#f0eee9', 2, 2);
+    } else if (tid === 'frosted_tips') {
+      // 发梢点缀霜白
+      px(ctx, 8, 15, '#f2f5fa', 2, 2);
+      px(ctx, 22, 15, '#f2f5fa', 2, 2);
+      px(ctx, 10, 11, '#e8eff7', 2, 1);
+      px(ctx, 20, 11, '#e8eff7', 2, 1);
+    } else if (tid === 'bandaid') {
+      // 鼻梁创可贴
+      px(ctx, 13, 15, '#e8cfa9', 6, 2);
+      px(ctx, 15, 15, '#faf3e3', 2, 2);
+    } else if (tid === 'cheek_gauze') {
+      // 左颊白色纱布
+      px(ctx, 10, 16, '#f7f5f0', 4, 3);
+      px(ctx, 11, 17, '#d9d3c7', 2, 1);
+    } else if (tid === 'mask') {
+      // 素色防尘口罩
+      px(ctx, 11, 16, '#f2eee4', 10, 4);
+      px(ctx, 12, 19, '#dfd8c8', 8, 1);
+      px(ctx, 10, 16, '#c7bfb0', 1, 2);
+      px(ctx, 21, 16, '#c7bfb0', 1, 2);
+    } else if (tid === 'monocle') {
+      // 右眼黄铜单片眼镜 + 细链
+      px(ctx, 17, 12, '#d4a13c', 5, 1);
+      px(ctx, 17, 16, '#d4a13c', 5, 1);
+      px(ctx, 17, 13, '#d4a13c', 1, 3);
+      px(ctx, 21, 13, '#d4a13c', 1, 3);
+      px(ctx, 22, 16, '#b5842a', 1, 5);
+    } else if (tid === 'ahoge') {
+      // 头顶翘起一撮呆毛
+      px(ctx, 15, 4, hc, 2, 2);
+      px(ctx, 16, 2, hc, 2, 2);
+      px(ctx, 18, 2, hHi, 2, 1);
+    } else if (tid === 'headband') {
+      // 额头旧布头带
+      px(ctx, 9, 9, a.accentColor, 14, 2);
+      px(ctx, 22, 10, a.accentColor, 2, 3);
+    } else if (tid === 'straw') {
+      // 嘴角斜叼一根青草茎
+      pxLine(ctx, 16, 18, 22, 20, '#6fa352');
+      px(ctx, 22, 19, '#9cd474', 2, 1);
+    } else if (tid === 'flower_hair') {
+      // 鬓边一朵像素小花
+      px(ctx, 20, 8, '#f29eb0', 3, 1);
+      px(ctx, 21, 7, '#f29eb0', 1, 3);
+      px(ctx, 21, 8, '#f5d45e', 1, 1);
+    } else if (tid === 'paper_crane') {
+      // 头顶停着一只小白纸鹤
+      px(ctx, 13, 3, '#faf8f2', 6, 2);
+      px(ctx, 15, 1, '#ffffff', 2, 3);
+      px(ctx, 18, 2, '#e3ddd0', 2, 1);
+      px(ctx, 12, 2, '#e3ddd0', 2, 1);
+    } else if (tid === 'firefly_shoulder') {
+      // 肩头微光萤火
+      px(ctx, 5, 20, '#f7d968', 2, 2);
+      px(ctx, 6, 20, '#ffffff', 1, 1);
+      px(ctx, 25, 18, '#d9f27e', 2, 2);
+      px(ctx, 26, 18, '#ffffff', 1, 1);
+      px(ctx, 8, 17, '#f7d968', 1, 1);
     }
   }
 

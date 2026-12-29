@@ -54,6 +54,7 @@
   const dossierStamp = $('dossierStamp');
   const travelerName = $('travelerName');
   const rowRace = $('rowRace');
+  const rowTrait = $('rowTrait');
   const rowRealm = $('rowRealm');
   const rowJobWrap = $('rowJobWrap');
   const rowJob = $('rowJob');
@@ -289,6 +290,7 @@
     dossierSerial.textContent = `观测编号 ${card.traveler.serial}`;
     travelerName.textContent = card.traveler.name;
     rowRace.textContent = card.traveler.raceName;
+    rowTrait.textContent = card.traveler.traitName || '—';
     rowRealm.textContent = card.traveler.realmName;
     if (card.traveler.job) {
       rowJobWrap.hidden = false;
@@ -510,7 +512,7 @@
     const roleMeta = c.traveler.job ? `${c.traveler.raceName} · ${c.traveler.job}` : c.traveler.raceName;
     const lines = [
       `【裂隙觉醒录】${c.rarity.code} ${c.rarity.name} · 「${c.core.name}」（${c.aspect.name}·${c.tierObj.short}）`,
-      `行者：${c.traveler.name}（${roleMeta}）`,
+      `行者：${c.traveler.name}（${roleMeta} ｜ 特征：${c.traveler.traitName}）`,
       `觉醒地：${c.traveler.wakePlace}`,
       `能力：${c.core.desc}`,
     ];
