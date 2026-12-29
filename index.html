@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>裂隙觉醒录 · 异能观测手记</title>
+  <meta name="description" content="米棕护眼像素手账风超能力观测网站：分三步逐层揭晓异界行者、觉醒超能力与文艺批注、词条命轨与六维品阶。支持名字专属卡、每日最强与本地循环背景音乐。">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <h1>裂隙觉醒录</h1>
+        <p class="sub">星渊观测手记 #042 · 记述多重界域里的寻常与奇迹</p>
+      </div>
+      <div class="top-actions">
+        <button id="bgmBtn" class="pill-btn px-box" type="button" aria-pressed="true">♪ 背景音乐：开</button>
+        <button id="soundBtn" class="pill-btn px-box" type="button" aria-pressed="true">音效：开</button>
+        <button id="ratesBtn" class="pill-btn px-box" type="button">手记规则</button>
+        <button id="jumpArchiveBtn" class="pill-btn px-box" type="button">翻阅记录</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="stage" class="stage px-box" data-state="idle" data-mode="random">
+        <div class="stage-inner">
+          <canvas id="scene"></canvas>
+          <canvas id="fx"></canvas>
+
+          <!-- 三步进度印记条（抽取中显示） -->
+          <div class="step-tracker" aria-label="抽取进度">
+            <span class="st-node" data-step="1">① 寻访行者</span>
+            <span class="st-sep">──</span>
+            <span class="st-node" data-step="2">② 揭示异能</span>
+            <span class="st-sep">──</span>
+            <span class="st-node" data-step="3">③ 定格命轨</span>
+          </div>
+
+          <!-- 逐层揭晓三栏手账台 -->
+          <div class="overlay">
+            <div class="spread">
+              <!-- 第 ① 栏：行者便签档案 -->
+              <article class="dossier" aria-label="行者档案">
+                <div class="dossier-head">平行界域行者便签</div>
+                <div id="dossierSerial" class="dossier-serial">R-01-000000</div>
+                <div id="dossierStamp" class="dossier-stamp">今日最强 · #1 / 10,000</div>
+                <canvas id="avatar" width="32" height="32"></canvas>
+                <h2 id="travelerName" class="traveler-name">—</h2>
+                <div class="dossier-row"><span>种族</span><span id="rowRace">—</span></div>
+                <div class="dossier-row"><span>界域</span><span id="rowRealm">—</span></div>
+                <div id="rowJobWrap" class="dossier-row"><span>身份</span><span id="rowJob">—</span></div>
+                <div class="dossier-row"><span>觉醒地</span><span id="rowPlace">—</span></div>
+              </article>
+
+              <!-- 第 ② 栏占位：尚未揭示异能（step1 显示，点击也可推进） -->
+              <div id="powerPlaceholder" class="blank-slot slot-power" role="button" tabindex="0" aria-label="点击揭示觉醒异能">
+                <div class="blank-num">第 ② 印</div>
+                <div class="blank-title">待揭示觉醒异能</div>
+                <p class="blank-desc">这位行者在异界觉醒了什么超能力？<br>点按下方按钮（或此处）翻开能力主体与批注</p>
+              </div>
+
+              <!-- 第 ② 栏实体：超能力图鉴卡（step2 显示主体与批注，done 显示品阶与词条） -->
+              <article id="abilityCard" class="ability-card" aria-label="超能力图鉴卡">
+                <div class="card-top">
+                  <div id="rarityBadge" class="rarity-badge"><span>?</span><span>待定格</span></div>
+                  <div id="aspectChip" class="aspect-chip">烬火象 · 零阶</div>
+                </div>
+                <div class="emblem-box">
+                  <canvas id="emblem" width="100" height="45"></canvas>
+                  <span id="purityTag" class="purity-tag">共鸣度 待测</span>
+                </div>
+                <h2 id="powerName" class="power-name">「—」</h2>
+                <div id="powerTitle" class="power-title"></div>
+                <p id="powerDesc" class="power-desc">—</p>
+                <p id="powerNote" class="power-note"></p>
+
+                <!-- step2 时词条与故事的遮罩提示 -->
+                <div id="affixVeil" class="affix-veil" role="button" tabindex="0">
+                  <span>第 ③ 印待启：发动条件 · 共鸣代价 · 增幅异象 · 最终品阶</span>
+                </div>
+
+                <ul id="affixList" class="affix-list"></ul>
+                <p id="storyQuote" class="story-quote">—</p>
+                <div class="card-foot">
+                  <span id="cardCode">手记码 待定格</span>
+                  <span id="cardModeTag">漫游观测</span>
+                </div>
+              </article>
+
+              <!-- 第 ③ 栏占位：尚未定格六维与品阶（step1 & step2 显示） -->
+              <div id="statsPlaceholder" class="blank-slot slot-stats" role="button" tabindex="0" aria-label="待定格命轨与六维">
+                <div class="blank-num">第 ③ 印</div>
+                <div class="blank-title">待定格命轨</div>
+                <p id="statsPlaceholderDesc" class="blank-desc">待揭示异能后，测定六维雷达、综合危险度与观测员评语</p>
+              </div>
+
+              <!-- 第 ③ 栏实体：放大版十档六维雷达 + 命轨综合测定笺（done 显示） -->
+              <aside class="stats-col" aria-label="六维评级与命轨测定">
+                <div class="radar-wrap">
+                  <canvas id="radar" width="110" height="110"></canvas>
+                  <div class="ax-lbl" style="left:50%;top:-2%;">破坏<b id="st0">C</b></div>
+                  <div class="ax-lbl" style="left:94%;top:27%;">迅捷<b id="st1">C</b></div>
+                  <div class="ax-lbl" style="left:94%;top:73%;">域界<b id="st2">C</b></div>
+                  <div class="ax-lbl" style="left:50%;top:102%;">恒定<b id="st3">C</b></div>
+                  <div class="ax-lbl" style="left:6%;top:73%;">精密<b id="st4">C</b></div>
+                  <div class="ax-lbl" style="left:6%;top:27%;">蜕变<b id="st5">C</b></div>
+                </div>
+
+                <!-- 第 ③ 印：命轨综合测定笺 -->
+                <div class="assess-box">
+                  <div id="assessThreat" class="assess-threat th-safe">安全 · 奇趣逸闻</div>
+                  <div class="assess-row"><span>场合</span><span id="assessScene">—</span></div>
+                  <div class="assess-row"><span>破绽</span><span id="assessWeakness">—</span></div>
+                  <p id="assessVerdict" class="assess-verdict">—</p>
+                </div>
+
+                <div class="result-actions">
+                  <button id="againBtn" class="px-btn" type="button">再翻新页</button>
+                  <button id="shareBtn" class="px-btn alt" type="button">摘录分享</button>
+                  <button id="tryMineBtn" class="px-btn alt" type="button" hidden>测测我的能力</button>
+                </div>
+              </aside>
+            </div>
+
+            <!-- 进行中（step1 / step2）的下一步短按控制条 -->
+            <div class="step-dock">
+              <button id="nextStepBtn" class="px-btn step-cta" type="button">② 揭示觉醒异能</button>
+              <div class="step-sub-acts">
+                <button id="revealAllBtn" class="text-btn" type="button">直接全展开</button>
+                <span class="dot-sep">·</span>
+                <button id="cancelFlowBtn" class="text-btn" type="button">返回桌面</button>
+                <span class="dot-sep">·</span>
+                <span class="kbd-hint">快捷键：空格 / 回车</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 待机桌面操作台（idle 态显示） -->
+          <div class="dock">
+            <p id="statusLine" class="status-line">点按下方按钮（或按空格），分三步翻开一页平行界域手记</p>
+
+            <button id="drawBtn" class="px-btn main-cta" type="button">
+              <span id="drawLabel">① 寻访异界行者</span>
+            </button>
+
+            <div class="mode-tabs" role="tablist" aria-label="观测模式">
+              <button class="mode-tab px-box" data-mode="random" type="button" aria-pressed="true">✦ 漫游观测</button>
+              <button class="mode-tab px-box" data-mode="name" type="button" aria-pressed="false">✎ 测测我的能力</button>
+              <button class="mode-tab px-box" data-mode="daily" type="button" aria-pressed="false">★ 今日最强觉醒</button>
+            </div>
+
+            <div class="mode-extra extra-name">
+              <div class="name-row">
+                <input id="nameInput" class="px-input" type="text" maxlength="20" placeholder="写下名字、昵称或代号…" autocomplete="off">
+              </div>
+              <p class="hint-small">确定性算法：同一个名字在任何设备上永远翻出同一页专属档案</p>
+            </div>
+
+            <div class="mode-extra extra-daily">
+              <div id="dailyBanner" class="daily-pill px-box">今日 UTC 2026-01-01 · 距下次刷新 00:00:00</div>
+              <p class="hint-small">每日在 10,000 次同源裂隙波动中，拾取当日最为耀眼的一页</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 本地观测手记 -->
+      <section id="archiveSec" class="archive-sec">
+        <div class="archive-head">
+          <h2>观测手记</h2>
+          <div class="archive-stats">
+            <span>累计翻阅：<b id="statTotal">0</b> 次</span>
+            <span>核心收录：<b id="statUnique">0</b> / <b id="statPool">0</b></span>
+            <span>最高纪录：<b id="statBest">—</b></span>
+            <button id="clearHistBtn" class="pill-btn px-box" type="button" style="font-size:15px;padding:2px 10px;">清空记录</button>
+          </div>
+        </div>
+        <div id="historyGrid" class="history-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 规则与概率公示弹窗 -->
+  <div id="ratesModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="ratesTitle">
+    <div class="modal-box px-box">
+      <div class="modal-head">
+        <h3 id="ratesTitle">观测手记 · 概率与规则</h3>
+        <button id="closeRatesBtn" class="pill-btn px-box" type="button">合上</button>
+      </div>
+      <p>本手记采用「三段短按逐层揭晓」方式：① 寻访行者 → ② 揭示异能与批注 → ③ 定格词条、六维与品阶。不设暗箱保底或隐藏概率调整，所有结果均由本地确定性伪随机算法（Mulberry32）实时演算。</p>
+
+      <h4>一、核心能力阶级与十档六维刻度（<span id="modalPoolCount">108</span> 项脑洞能力，约 1/4 附文艺批注）</h4>
+      <p>六维雷达采用十档精细量表：<b>F / E / D / C / B / A / S / SS / SSS / ∞(破格)</b>。例如街头级「铁头功」破坏力为 C，而「惊雷」与「宇宙寂灭」等极端异能可达 <b>∞ 破格</b>，直接刺穿六维图外框！</p>
+      <table class="rate-table">
+        <thead><tr><th>阶级</th><th>基础权重</th><th>简述</th></tr></thead>
+        <tbody>
+          <tr><td>零阶 · 奇趣</td><td>34.0%</td><td>清奇有趣、意想不到的奇妙异能</td></tr>
+          <tr><td>一阶 · 异闻</td><td>34.0%</td><td>机智轻巧、富有戏剧性的街角异闻</td></tr>
+          <tr><td>二阶 · 行者</td><td>19.0%</td><td>脑洞与实战兼具的正统异能</td></tr>
+          <tr><td>三阶 · 域主</td><td>8.5%</td><td>足以改写街区气象与战局的强力异能</td></tr>
+          <tr><td>四阶 · 星渊</td><td>3.5%</td><td>具象诗意与神话尺度的深渊级异能</td></tr>
+          <tr><td>五阶 · 终焉</td><td>1.0%</td><td>宇宙公理层面的终极奇迹</td></tr>
+        </tbody>
+      </table>
+
+      <h4>二、品阶与代价机制</h4>
+      <ul>
+        <li>品阶共分六档：<b>寻常 N</b>（占比最高，约占三分之二）→ <b>稀见 R</b> → <b>逸品 SR</b> → <b>传世 SSR</b> → <b>秘典 UR</b> → <b>奇迹 EX</b>。</li>
+        <li>高阶能力往往伴随更沉重且贴合类型的专属代价（如眼眸类可能失明/失忆、言语类可能再也写不了诗、强力异能可能冬眠或被世界遗忘）；若恰好抽到<b>「无条件」</b>、<b>「无反噬」</b>或稀有增幅，品阶会显著跃升。</li>
+      </ul>
+
+      <h4>三、名字专属与每日最强</h4>
+      <ul>
+        <li><b>测测我的能力</b>：将输入文本哈希映射为固定种子，同一名字在任何设备与时间都会翻出完全相同的行者与能力卡。</li>
+        <li><b>今日最强觉醒</b>：按世界标准时间（UTC）每日生成 10,000 个独立同源观测样本，筛选其中综合稀有度最高的一页，全网当日一致。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="toast" class="toast px-box" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/travelers.js"></script>
+  <script src="js/prng.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

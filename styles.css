@@ -1,0 +1,1158 @@
+/* 《裂隙觉醒录》简约护眼米棕像素手账风样式表（三段逐层抽取版） */
+
+@font-face {
+  font-family: 'Fusion Pixel 12px';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('fonts/fusion-pixel-12px-proportional-sc-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Fusion Pixel 10px';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('fonts/fusion-pixel-10px-proportional-sc-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Fusion Pixel 8px';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('fonts/fusion-pixel-8px-proportional-sc-latin-400-normal.woff2') format('woff2');
+}
+
+:root {
+  color-scheme: light;
+  --bg: #efe8d8;           /* 护眼暖米纸底 */
+  --surface: #faf5e8;      /* 象牙浅卡面 */
+  --surface-alt: #e6dcc6;  /* 浅亚麻控件底 */
+  --ink: #382a1e;          /* 烘焙深咖正文字 */
+  --ink-soft: #6e5c4a;     /* 暖棕次要文字 */
+  --ink-mute: #94826e;     /* 淡褐注释文字 */
+  --border: #594534;       /* 复古像素棕边 */
+  --border-soft: #cbbda3;  /* 淡分隔线 */
+  --accent: #a66332;       /* 焦糖陶棕主色 */
+  --accent-dark: #7a441e;
+  --accent-light: #cf8c55;
+  --paper: #f6efe0;        /* 档案便签纸 */
+  --rc: #8a7a68;           /* 当前稀有度色 */
+  --ac: #9e6b3b;           /* 当前星象色 */
+  --f12: 'Fusion Pixel 12px', monospace;
+  --f10: 'Fusion Pixel 10px', monospace;
+  --f8: 'Fusion Pixel 8px', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 20px/30px var(--f10);
+  -webkit-font-smoothing: none;
+  overflow-x: clip;
+}
+
+button, input {
+  font: inherit;
+  color: inherit;
+  border: 0;
+}
+
+button {
+  cursor: pointer;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.wrap {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 max(16px, 2.2vw);
+}
+
+/* 简约细像素描边 */
+.px-box {
+  box-shadow:
+    0 -3px 0 0 var(--border),
+    0 3px 0 0 var(--border),
+    -3px 0 0 0 var(--border),
+    3px 0 0 0 var(--border);
+}
+
+/* 顶部书卷风标题栏 */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 14px;
+  padding: 20px 2px 14px;
+  margin-bottom: 14px;
+  border-bottom: 3px solid var(--border-soft);
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.brand h1 {
+  margin: 0;
+  font: 40px/1.1 var(--f12);
+  color: var(--ink);
+  text-shadow: 2px 2px 0 #d9cbb0;
+  letter-spacing: 3px;
+}
+
+.brand .sub {
+  margin: 0;
+  font: 16px/24px var(--f10);
+  color: var(--ink-soft);
+}
+
+.top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.pill-btn {
+  font: 17px/24px var(--f10);
+  padding: 5px 12px;
+  background: var(--surface);
+  color: var(--ink);
+  transition: transform 0.06s steps(2), background 0.1s;
+}
+
+.pill-btn:hover {
+  background: var(--surface-alt);
+}
+
+.pill-btn:active {
+  transform: translateY(2px);
+}
+
+.pill-btn[aria-pressed='false'] {
+  color: var(--ink-mute);
+  background: var(--surface-alt);
+}
+
+/* 主观测舞台（暖纸书桌画卷） */
+.stage {
+  position: relative;
+  margin: 4px 2px;
+  background: #f5eedf;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage-inner {
+  position: relative;
+  min-height: 580px;
+}
+
+#scene, #fx {
+  position: absolute;
+  left: 0;
+  top: 0;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+#fx {
+  z-index: 4;
+}
+
+/* 顶部三步进度条（step1 / step2 / done 显示） */
+.step-tracker {
+  position: relative;
+  z-index: 3;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px 4px;
+  font: 17px/24px var(--f10);
+  flex-wrap: wrap;
+}
+
+.stage[data-state='step1'] .step-tracker,
+.stage[data-state='step2'] .step-tracker,
+.stage[data-state='done'] .step-tracker {
+  display: flex;
+}
+
+.st-node {
+  padding: 2px 10px;
+  background: #ebe2ce;
+  color: var(--ink-mute);
+  border: 2px solid #d4c5a9;
+}
+
+.st-node.done {
+  background: #e6dac0;
+  color: var(--ink-soft);
+  border-color: #a89378;
+}
+
+.st-node.current {
+  background: #594534;
+  color: #faf5e8;
+  border-color: #3d2e22;
+}
+
+.st-sep {
+  color: #bfa98a;
+}
+
+/* 底部待机桌面操作台（仅 idle 显示） */
+.dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  z-index: 3;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+}
+
+.stage[data-state='idle'] .dock {
+  display: flex;
+}
+
+.status-line {
+  margin: 0;
+  font: 19px/28px var(--f12);
+  text-align: center;
+  color: var(--ink);
+  background: rgba(245, 238, 223, 0.82);
+  padding: 2px 12px;
+  min-height: 28px;
+}
+
+.status-line.err {
+  color: #b03a35;
+}
+
+.mode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.mode-tab {
+  font: 17px/24px var(--f10);
+  padding: 5px 14px;
+  background: var(--surface);
+  color: var(--ink-soft);
+}
+
+.mode-tab[aria-pressed='true'] {
+  background: #594534;
+  color: #faf5e8;
+}
+
+.mode-extra {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 440px;
+}
+
+.stage[data-mode='name'] .extra-name,
+.stage[data-mode='daily'] .extra-daily {
+  display: flex;
+}
+
+.name-row {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.px-input {
+  width: min(280px, 80vw);
+  padding: 6px 12px;
+  background: #fffdf7;
+  color: var(--ink);
+  font: 19px/28px var(--f10);
+  box-shadow:
+    0 -3px 0 0 #8a7560,
+    0 3px 0 0 #8a7560,
+    -3px 0 0 0 #8a7560,
+    3px 0 0 0 #8a7560;
+}
+
+.px-input::placeholder {
+  color: #a69581;
+}
+
+.px-input:focus {
+  outline: none;
+  box-shadow:
+    0 -3px 0 0 var(--accent),
+    0 3px 0 0 var(--accent),
+    -3px 0 0 0 var(--accent),
+    3px 0 0 0 var(--accent);
+}
+
+.hint-small {
+  margin: 0;
+  font: 15px/22px var(--f10);
+  color: var(--ink-soft);
+  text-align: center;
+  background: rgba(245, 238, 223, 0.76);
+  padding: 1px 8px;
+}
+
+.daily-pill {
+  background: var(--surface);
+  padding: 5px 14px;
+  font: 17px/24px var(--f10);
+  color: var(--accent-dark);
+  text-align: center;
+}
+
+/* 复古焦糖棕按钮 */
+.px-btn {
+  font: 22px/32px var(--f12);
+  background: var(--accent);
+  color: #fdf8ee;
+  padding: 8px 22px;
+  box-shadow:
+    0 -3px 0 0 var(--border),
+    0 3px 0 0 var(--border),
+    -3px 0 0 0 var(--border),
+    3px 0 0 0 var(--border),
+    inset -3px -3px 0 0 var(--accent-dark),
+    inset 3px 3px 0 0 var(--accent-light);
+}
+
+.px-btn:hover {
+  background: #b56d38;
+}
+
+.px-btn:active {
+  transform: translateY(2px);
+}
+
+.px-btn.alt {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow:
+    0 -3px 0 0 var(--border),
+    0 3px 0 0 var(--border),
+    -3px 0 0 0 var(--border),
+    3px 0 0 0 var(--border),
+    inset -3px -3px 0 0 #d5c7ad,
+    inset 3px 3px 0 0 #ffffff;
+}
+
+.px-btn.alt:hover {
+  background: var(--surface-alt);
+}
+
+.main-cta, .step-cta {
+  font: 25px/36px var(--f12);
+  padding: 10px 34px;
+  letter-spacing: 2px;
+}
+
+/* 三栏手账展示区 + 步进操作条 */
+.overlay {
+  position: relative;
+  z-index: 2;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 14px 32px;
+}
+
+.stage[data-state='step1'] .overlay,
+.stage[data-state='step2'] .overlay,
+.stage[data-state='done'] .overlay {
+  display: flex;
+}
+
+.spread {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  width: 100%;
+}
+
+/* 步进短按操作栏（仅 step1 和 step2 显示） */
+.step-dock {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.stage[data-state='step1'] .step-dock,
+.stage[data-state='step2'] .step-dock {
+  display: flex;
+}
+
+.step-sub-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 15px/22px var(--f10);
+  color: var(--ink-mute);
+}
+
+.text-btn {
+  background: transparent;
+  color: var(--ink-soft);
+  padding: 2px 6px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.text-btn:hover {
+  color: var(--accent-dark);
+}
+
+.dot-sep {
+  color: #bfa98a;
+}
+
+/* 未揭晓手账占位卡（空白纸页感，引导点击） */
+.blank-slot {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 26px 20px;
+  background: rgba(250, 245, 232, 0.72);
+  border: 3px dashed #c4b293;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, transform 0.08s steps(2);
+}
+
+.blank-slot:hover {
+  background: rgba(252, 248, 238, 0.96);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.slot-power {
+  width: min(378px, calc(100vw - 52px));
+  min-height: 360px;
+}
+
+.slot-stats {
+  width: min(334px, 100%);
+  min-height: 360px;
+}
+
+.stage[data-state='step1'] .slot-power {
+  display: flex;
+}
+
+.stage[data-state='step1'] .slot-stats,
+.stage[data-state='step2'] .slot-stats {
+  display: flex;
+}
+
+.stage[data-state='step1'] .slot-stats {
+  opacity: 0.62;
+  cursor: default;
+}
+
+.stage[data-state='step1'] .slot-stats:hover {
+  transform: none;
+  border-color: #c4b293;
+  background: rgba(250, 245, 232, 0.72);
+}
+
+.blank-num {
+  padding: 2px 10px;
+  background: #e6dac0;
+  color: var(--accent-dark);
+  font: 16px/22px var(--f12);
+}
+
+.blank-title {
+  font: 24px/32px var(--f12);
+  color: var(--ink);
+}
+
+.blank-desc {
+  margin: 0;
+  font: 16px/24px var(--f10);
+  color: var(--ink-mute);
+}
+
+/* 第 ① 栏：行者便签档案 */
+.dossier {
+  display: none;
+  width: 236px;
+  max-width: calc(100vw - 56px);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0 0 14px;
+  box-shadow:
+    0 -3px 0 0 var(--border),
+    0 3px 0 0 var(--border),
+    -3px 0 0 0 var(--border),
+    3px 0 0 0 var(--border),
+    inset 0 -5px 0 0 #dfd2b8;
+}
+
+.stage[data-state='step1'] .dossier,
+.stage[data-state='step2'] .dossier,
+.stage[data-state='done'] .dossier {
+  display: block;
+}
+
+.dossier.stamp-in {
+  animation: stampIn 0.28s steps(4);
+}
+
+.dossier-head {
+  background: #6b5340;
+  color: #faf5e8;
+  font: 17px/30px var(--f10);
+  text-align: center;
+  letter-spacing: 2px;
+}
+
+.dossier-serial {
+  text-align: center;
+  font: 15px/22px var(--f10);
+  color: var(--ink-mute);
+  margin: 8px 12px 8px;
+}
+
+.dossier-stamp {
+  display: none;
+  margin: 0 auto 8px;
+  width: fit-content;
+  padding: 2px 10px;
+  background: #b5453d;
+  color: #fcf7eb;
+  font: 15px/20px var(--f10);
+}
+
+.dossier-stamp.show {
+  display: block;
+}
+
+#avatar {
+  display: block;
+  width: 128px;
+  height: 128px;
+  margin: 0 auto 10px;
+  image-rendering: pixelated;
+  box-shadow: 0 0 0 3px var(--border);
+}
+
+.traveler-name {
+  margin: 0 12px 8px;
+  font: 25px/32px var(--f12);
+  text-align: center;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.dossier-row {
+  display: grid;
+  grid-template-columns: 3.6em minmax(0, 1fr);
+  gap: 8px;
+  margin: 0 14px;
+  padding: 4px 0;
+  font: 17px/24px var(--f10);
+  border-top: 2px dotted #cfc1a5;
+}
+
+.dossier-row span:first-child {
+  color: var(--ink-mute);
+}
+
+/* 第 ② 栏：超能力博物图鉴卡 */
+.ability-card {
+  display: none;
+  width: min(358px, calc(100vw - 52px));
+  background: #fdf9f0;
+  padding: 16px;
+  box-shadow:
+    0 -3px 0 0 var(--rc),
+    0 3px 0 0 var(--rc),
+    -3px 0 0 0 var(--rc),
+    3px 0 0 0 var(--rc),
+    0 -6px 0 0 var(--border),
+    0 6px 0 0 var(--border),
+    -6px 0 0 0 var(--border),
+    6px 0 0 0 var(--border);
+}
+
+.stage[data-state='step2'] .ability-card,
+.stage[data-state='done'] .ability-card {
+  display: block;
+}
+
+.ability-card.stamp-in {
+  animation: stampIn 0.28s steps(4);
+}
+
+/* step2 尚未定格品阶时，卡片外框先保持克制的暖棕，保留悬念 */
+.stage[data-state='step2'] .ability-card {
+  box-shadow:
+    0 -3px 0 0 #b8a487,
+    0 3px 0 0 #b8a487,
+    -3px 0 0 0 #b8a487,
+    3px 0 0 0 #b8a487,
+    0 -6px 0 0 var(--border),
+    0 6px 0 0 var(--border),
+    -6px 0 0 0 var(--border),
+    6px 0 0 0 var(--border);
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.rarity-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  background: var(--rc);
+  color: #fdf8ee;
+  padding: 1px 10px;
+  font: 22px/32px var(--f12);
+}
+
+.rarity-badge.pending {
+  background: #d8ccb5;
+  color: #6b5947;
+}
+
+.rarity-badge.pop {
+  animation: popScale 0.3s steps(3);
+}
+
+.stage[data-state='done'] .ability-card.is-ex .rarity-badge {
+  background: linear-gradient(90deg, #b8534b 0 25%, #c78b36 0 50%, #578a5d 0 75%, #557b99 0);
+  color: #fffdf7;
+}
+
+.aspect-chip {
+  font: 17px/24px var(--f10);
+  color: var(--ac);
+}
+
+.emblem-box {
+  position: relative;
+  margin: 12px 0;
+  height: 150px;
+  background: #f2ead9;
+  box-shadow: inset 0 0 0 2px #d7c9ae;
+}
+
+#emblem {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.purity-tag {
+  position: absolute;
+  right: 8px;
+  bottom: 4px;
+  font: 15px/20px var(--f10);
+  color: var(--ink-soft);
+  background: rgba(250, 245, 232, 0.86);
+  padding: 0 5px;
+}
+
+.power-name {
+  margin: 0;
+  font: 30px/40px var(--f12);
+  color: var(--ink);
+}
+
+.power-title {
+  display: none;
+  margin-top: 4px;
+  background: #e9d7b0;
+  color: #5c3b14;
+  padding: 1px 8px;
+  font: 16px/22px var(--f10);
+}
+
+.stage[data-state='done'] .power-title:not(:empty) {
+  display: inline-block;
+  animation: popScale 0.25s steps(3);
+}
+
+.power-desc {
+  margin: 10px 0 8px;
+  font: 19px/28px var(--f10);
+  color: var(--ink);
+}
+
+/* 文艺批注小字（step2 与 done 均展示） */
+.power-note {
+  margin: 2px 0 12px;
+  padding: 5px 10px 5px 12px;
+  border-left: 3px solid #b0916d;
+  background: #f4ecdb;
+  font: 17px/26px var(--f10);
+  color: #624328;
+}
+
+.power-note:empty {
+  display: none;
+}
+
+/* step2 词条遮罩 */
+.affix-veil {
+  display: none;
+  margin: 10px 0 4px;
+  padding: 12px 10px;
+  border: 2px dashed #c4b293;
+  background: #f5eedf;
+  text-align: center;
+  font: 15px/22px var(--f10);
+  color: var(--ink-mute);
+  cursor: pointer;
+}
+
+.affix-veil:hover {
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+
+.stage[data-state='step2'] .affix-veil {
+  display: block;
+}
+
+.affix-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: none;
+  gap: 7px;
+  font: 17px/24px var(--f10);
+}
+
+.stage[data-state='done'] .affix-list {
+  display: grid;
+}
+
+.affix-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  color: var(--ink);
+}
+
+.affix-list li.pop {
+  animation: popScale 0.22s steps(3);
+}
+
+.afx-tag {
+  padding: 0 6px;
+  color: #fdf9f0;
+  white-space: nowrap;
+}
+
+.tag-trig  { background: #bd7342; }
+.tag-cost  { background: #b35252; }
+.tag-boost { background: #b5842a; }
+.tag-phen  { background: #4c7d91; }
+.tag-none  { background: #5a8552; }
+
+.story-quote {
+  display: none;
+  margin: 0;
+  padding-top: 8px;
+  border-top: 3px dotted #d5c7ac;
+  font: 16px/24px var(--f10);
+  color: var(--ink-soft);
+}
+
+.stage[data-state='done'] .story-quote {
+  display: block;
+}
+
+.card-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  font: 15px/20px var(--f10);
+  color: var(--ink-mute);
+}
+
+/* 第 ③ 栏：放大版六维雷达与命轨综合测定笺 */
+.stats-col {
+  display: none;
+  width: min(318px, 100%);
+  flex-direction: column;
+  align-items: center;
+}
+
+.stage[data-state='done'] .stats-col {
+  display: flex;
+}
+
+.stats-col.stamp-in {
+  animation: stampIn 0.28s steps(4);
+}
+
+.radar-wrap {
+  position: relative;
+  width: 296px;
+  height: 296px;
+  margin: 34px auto 44px;
+}
+
+#radar {
+  position: absolute;
+  inset: 0;
+  width: 296px;
+  height: 296px;
+  image-rendering: pixelated;
+}
+
+.ax-lbl {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  font: 14px/18px var(--f10);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.ax-lbl b {
+  display: block;
+  font: 22px/24px var(--f12);
+  color: var(--ink);
+}
+
+.ax-lbl b.high {
+  color: #b56c1e;
+}
+
+.ax-lbl b.breakout {
+  color: #b83b35;
+  text-shadow: 1px 1px 0 #f7d372;
+  font-size: 25px;
+}
+
+.odds-box {
+  text-align: center;
+  margin-top: 2px;
+}
+
+.odds-num {
+  font: 32px/40px var(--f12);
+  color: var(--rc);
+}
+
+.odds-sub {
+  margin: 0;
+  font: 15px/22px var(--f10);
+  color: var(--ink-soft);
+}
+
+/* 第 ③ 印新增：命轨综合测定笺 */
+.assess-box {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--paper);
+  box-shadow:
+    0 -2px 0 0 var(--border-soft),
+    0 2px 0 0 var(--border-soft),
+    -2px 0 0 0 var(--border-soft),
+    2px 0 0 0 var(--border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.assess-threat {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 1px 8px;
+  font: 15px/22px var(--f12);
+  color: #fdf8ee;
+  background: #6e5c4a;
+  margin-bottom: 2px;
+}
+
+.assess-threat.th-safe  { background: #5a8552; }
+.assess-threat.th-low   { background: #4c7d91; }
+.assess-threat.th-mid   { background: #7c5694; }
+.assess-threat.th-high  { background: #bd7342; }
+.assess-threat.th-cat   { background: #a8423b; }
+.assess-threat.th-break {
+  background: #b83b35;
+  box-shadow: 2px 2px 0 #e3a634;
+}
+
+.assess-row {
+  display: grid;
+  grid-template-columns: 2.8em minmax(0, 1fr);
+  gap: 6px;
+  font: 15px/22px var(--f10);
+  color: var(--ink);
+}
+
+.assess-row span:first-child {
+  color: var(--ink-mute);
+}
+
+.assess-verdict {
+  margin: 4px 0 0;
+  padding-top: 6px;
+  border-top: 2px dotted #cfc1a5;
+  font: 15px/22px var(--f10);
+  color: #624328;
+}
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.result-actions .px-btn {
+  font: 19px/26px var(--f12);
+  padding: 6px 15px;
+}
+
+/* 观测手记记录区 */
+.archive-sec {
+  margin: 28px 2px 48px;
+}
+
+.archive-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.archive-head h2 {
+  margin: 0;
+  font: 26px/34px var(--f12);
+  color: var(--ink);
+}
+
+.archive-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font: 17px/24px var(--f10);
+  color: var(--ink-soft);
+}
+
+.archive-stats b {
+  color: var(--ink);
+  font-weight: normal;
+}
+
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.mini-card {
+  background: var(--surface);
+  padding: 10px 12px;
+  cursor: pointer;
+  border-left: 6px solid var(--mc-col, #8a7a68);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: transform 0.08s steps(2), background 0.1s;
+}
+
+.mini-card:hover {
+  transform: translateY(-2px);
+  background: #fffdf7;
+}
+
+.mini-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 15px/20px var(--f10);
+  color: var(--ink-soft);
+}
+
+.mini-rarity {
+  color: var(--mc-col, #8a7a68);
+  font-family: var(--f12);
+}
+
+.mini-name {
+  font: 21px/28px var(--f12);
+  color: var(--ink);
+}
+
+.mini-meta {
+  font: 15px/20px var(--f10);
+  color: var(--ink-mute);
+}
+
+.empty-hint {
+  margin: 0;
+  padding: 18px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  text-align: center;
+  font: 17px/26px var(--f10);
+}
+
+/* 概率公示弹窗 */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(45, 34, 24, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal[hidden] {
+  display: none;
+}
+
+.modal-box {
+  background: #faf5e8;
+  color: var(--ink);
+  width: min(720px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 20px 24px;
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--border-soft);
+}
+
+.modal-head h3 {
+  margin: 0;
+  font: 24px/32px var(--f12);
+  color: var(--ink);
+}
+
+.modal-box h4 {
+  margin: 16px 0 8px;
+  font: 19px/26px var(--f12);
+  color: var(--accent-dark);
+}
+
+.modal-box p, .modal-box li {
+  margin: 0 0 8px;
+  font: 17px/26px var(--f10);
+  color: var(--ink-soft);
+}
+
+.rate-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 17px/26px var(--f10);
+  margin-bottom: 10px;
+}
+
+.rate-table th {
+  text-align: left;
+  color: var(--ink);
+  border-bottom: 2px solid var(--border-soft);
+  padding: 4px 8px 4px 0;
+}
+
+.rate-table td {
+  border-bottom: 2px dotted #d7cab2;
+  padding: 4px 8px 4px 0;
+  color: var(--ink-soft);
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 30;
+  background: #594534;
+  color: #faf5e8;
+  padding: 8px 18px;
+  font: 17px/24px var(--f12);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.toast.show {
+  opacity: 1;
+}
+
+/* 动画 */
+@keyframes stampIn {
+  from { transform: translateY(-10px) scale(0.94); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes popScale {
+  from { transform: scale(1.22); }
+  to { transform: scale(1); }
+}
+
+@media (max-width: 720px) {
+  .brand h1 { font-size: 30px; }
+  .main-cta, .step-cta { font-size: 21px; padding: 9px 22px; }
+  .stage-inner { min-height: 540px; }
+  .power-name { font-size: 25px; line-height: 34px; }
+  .radar-wrap, #radar { width: 276px; height: 276px; }
+  .slot-power, .slot-stats { min-height: 180px; }
+}
