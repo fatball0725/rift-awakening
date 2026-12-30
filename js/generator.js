@@ -168,10 +168,25 @@ window.RIFT_GEN = (() => {
     };
   }
 
-  function rollCardCore(rng) {
-    const tierObj = rng.weightedPick(TIERS, t => t.weight);
-    const tier = tierObj.tier;
-    const core = rng.pick(CORES_BY_TIER[tier]);
+  function rollCardCore(rng, forcedCoreName = '') {
+    let tierObj, tier, core;
+    if (forcedCoreName) {
+      const target = String(forcedCoreName).trim();
+      for (let t = 0; t < CORES_BY_TIER.length; t++) {
+        const found = CORES_BY_TIER[t].find(c => c.name === target);
+        if (found) {
+          core = found;
+          tier = t;
+          tierObj = TIERS[t];
+          break;
+        }
+      }
+    }
+    if (!core) {
+      tierObj = rng.weightedPick(TIERS, t => t.weight);
+      tier = tierObj.tier;
+      core = rng.pick(CORES_BY_TIER[tier]);
+    }
     const aspect = ASPECTS[core.aspect];
 
     // 1. 发动条件
@@ -418,7 +433,7 @@ window.RIFT_GEN = (() => {
     };
   }
 
-  function generateCard({ mode = 'random', seed, customName = '', dailyDate = '', easterEggId = '' } = {}) {
+  function generateCard({ mode = 'random', seed, customName = '', dailyDate = '', easterEggId = '', forcedCoreName = '' } = {}) {
     let finalSeed = seed;
     if (mode === 'name') {
       finalSeed = nameToSeed(customName);
@@ -427,7 +442,7 @@ window.RIFT_GEN = (() => {
     }
 
     const eggsApi = window.RIFT_EASTER_EGGS;
-    if (eggsApi) {
+    if (eggsApi && !forcedCoreName) {
       // 1) 从本地记录或指定 ID 恢复彩蛋卡
       if (easterEggId) {
         const matchedById = eggsApi.findById(easterEggId);
@@ -456,12 +471,18 @@ window.RIFT_GEN = (() => {
 
     const rootRng = createRNG(finalSeed);
     const traveler = generateTraveler(rootRng.fork('traveler'), mode === 'name' ? customName : '');
-    const power = rollCardCore(rootRng.fork('power'));
+    const power = rollCardCore(rootRng.fork('power'), forcedCoreName);
 
-    // 特定能力自带专属像素形象（例如抽到「僵尸」时，行者像素画自动切换为清朝僵尸！）
+    // 特定能力自带专属像素形象（僵尸 / 变身恐龙 / 变身史莱姆粘液）
     if (power.core.name === '僵尸') {
       traveler.specialAvatar = 'jiangshi';
       traveler.traitName = '清朝官帽与镇尸黄符';
+    } else if (power.core.name === '变身恐龙') {
+      traveler.specialAvatar = 'dino_fossil';
+      traveler.traitName = '渐进化石化的白骨恐龙躯';
+    } else if (power.core.name === '变身史莱姆粘液') {
+      traveler.specialAvatar = 'green_slime';
+      traveler.traitName = '非牛顿流体翠绿粘液';
     }
 
     return {

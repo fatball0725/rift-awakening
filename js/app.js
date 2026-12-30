@@ -574,6 +574,14 @@
       inspectCardImmediately(card);
       return;
     }
+    if (params.has('power')) {
+      const pName = String(params.get('power') || '').trim();
+      if (pName) {
+        const card = window.RIFT_GEN.generateCard({ mode: 'random', forcedCoreName: pName });
+        inspectCardImmediately(card);
+        return;
+      }
+    }
     if (params.has('code')) {
       const seed = window.RIFT_PRNG.codeToSeed(params.get('code'));
       if (seed !== null) {
