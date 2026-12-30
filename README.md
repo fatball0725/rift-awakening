@@ -1,7 +1,6 @@
 # 裂隙觉醒录 · 异能观测手记
 
-一款护眼米棕像素手账风格的纯前端超能力观测小游戏。灵感来源于https://github.com/8b-powers/8b-powers.github.io，
-在阳光洒落的复古观测书桌上，通过**三步短按逐层揭晓**一页平行界域的异能手记。
+一款护眼米棕像素手账风格的纯前端超能力观测小游戏。在阳光洒落的复古观测书桌上，通过**三步短按逐层揭晓**一页平行界域的异能手记。
 
 ## 核心玩法
 
@@ -15,6 +14,5 @@
 
 ## 运行与部署
 
--游玩地址：https://fatball0725.github.io/rift-awakening/
-
+- 直接双击 [index.html](index.html) 即可离线体验，或通过本地静态服务器预览。
 - 像素字体为 [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font)（SIL OFL 1.1，见 `fonts/OFL.txt`）。

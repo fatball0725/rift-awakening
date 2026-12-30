@@ -788,7 +788,7 @@ button {
 }
 
 .affix-list li.pop {
-  animation: popScale 0.22s steps(3);
+  animation: affixIn 0.2s steps(3);
 }
 
 .afx-tag {
@@ -1151,8 +1151,13 @@ button {
 }
 
 @keyframes popScale {
-  from { transform: scale(1.22); }
+  from { transform: scale(1.16); }
   to { transform: scale(1); }
+}
+
+@keyframes affixIn {
+  from { transform: translateY(4px); opacity: 0.2; }
+  to { transform: translateY(0); opacity: 1; }
 }
 
 /* 仅针对真正手机竖屏（≤520px）：不改卡片结构比例，只微调字号与单行防折行 */

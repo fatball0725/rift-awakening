@@ -430,10 +430,10 @@ window.RIFT_GEN = (() => {
           return buildEasterEggCard(matched, { mode: 'name', seed: finalSeed, customName, dailyDate });
         }
       }
-      // 3) 「漫游观测」约 4.5% 惊喜偶遇（基于 seed 确定性派生，分享 #code 链接可完美复现！）
+      // 3) 「漫游观测」约 6% 惊喜偶遇（基于 seed 确定性派生，分享 #code 链接可完美复现！）
       if (mode === 'random') {
         const eggRollRng = createRNG(finalSeed).fork('easter');
-        if (eggRollRng.next() < 0.045) {
+        if (eggRollRng.next() < 0.06) {
           const picked = eggsApi.pickRandom(createRNG(finalSeed).fork('easterPick'));
           if (picked) {
             return buildEasterEggCard(picked, { mode: 'random', seed: finalSeed, customName: '', dailyDate });

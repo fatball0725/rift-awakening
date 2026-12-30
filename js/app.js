@@ -749,6 +749,8 @@
   // 初始化
   const modalPoolEl = $('modalPoolCount');
   if (modalPoolEl) modalPoolEl.textContent = String(window.RIFT_DATA.CORES.length);
+  const modalEggEl = $('modalEggCount');
+  if (modalEggEl && window.RIFT_EASTER_EGGS) modalEggEl.textContent = String(window.RIFT_EASTER_EGGS.EGGS.length);
   renderArchive();
   checkUrlHash();
   window.addEventListener('hashchange', checkUrlHash);
