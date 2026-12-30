@@ -57,16 +57,15 @@ window.RIFT_GEN = (() => {
     return rng.pick(fallback.length ? fallback : list);
   }
 
-  // 十档六维修正（0=F ... 8=SSS, 9=∞破格；默认非破格能力最多升到 8=SSS，只有原生 9 或四阶以上极端增幅能破格！）
-  function applyStatMod(statIndices, modStr, allowBreakout) {
+  // 十档六维修正（0=F ... 8=SSS, 9=∞破格；按品阶与阶级严格限幅，杜绝普通能力战力膨胀）
+  function applyStatMod(statIndices, modStr, cap, allowSJump = false) {
     if (!modStr) return;
-    const cap = allowBreakout ? 9 : 8;
     for (let i = 0; i < 6 && i < modStr.length; i++) {
       const ch = modStr[i];
-      if (statIndices[i] === 9) continue; // 已破格保持 ∞
+      if (statIndices[i] === 9) continue; // 原生破格由品阶闸门单独决定
       if (ch === '+') statIndices[i] = Math.min(cap, statIndices[i] + 1);
       else if (ch === '-') statIndices[i] = Math.max(0, statIndices[i] - 1);
-      else if (ch === 'S') statIndices[i] = Math.max(statIndices[i], 6);
+      else if (ch === 'S') statIndices[i] = allowSJump ? Math.min(cap, Math.max(statIndices[i], 6)) : Math.min(cap, statIndices[i] + 1);
     }
   }
 
@@ -236,20 +235,13 @@ window.RIFT_GEN = (() => {
     const purity = Math.min(99.9, Math.round(purityRaw * 10) / 10);
     const purityMult = purity >= 98 ? 2.6 : purity >= 94 ? 1.55 : purity >= 88 ? 1.2 : 1.0;
 
-    // 6. 十档精细六维演算（0=F ... 8=SSS, 9=∞破格）
-    const statIndices = core.stats.split('').map(ch => {
+    // 6. 先核算综合 1 in N 稀有度与最终品阶（让品阶成为 S / SS / SSS / ∞破格 的稀缺闸门！）
+    const rawStatIndices = core.stats.split('').map(ch => {
       const n = parseInt(ch, 10);
       return Number.isNaN(n) ? 2 : Math.max(0, Math.min(9, n));
     });
-    const allowBreakout = (tier >= 4 && boost && boost[0] === 3) || tier === 5;
-    if (trigger) applyStatMod(statIndices, trigger[3], false);
-    if (cost) applyStatMod(statIndices, cost[3], false);
-    if (boost) applyStatMod(statIndices, boost[3], allowBreakout);
-    const stats = statIndices.map(v => STAT_GRADES[v]);
-
-    // 7. 综合 1 in N 稀有度估算（含破格维度加权）
-    const hasBreakout = statIndices.some(v => v >= 9);
-    const breakoutMult = hasBreakout ? 1.6 : 1.0;
+    const hasNativeBreakout = rawStatIndices.some(v => v >= 9);
+    const breakoutMult = hasNativeBreakout ? 1.55 : 1.0;
     const tierPowerFactor = [0.7, 1.05, 2.2, 6.2, 18.5, 65.0][tier];
     const combinedOneIn = Math.max(
       1,
@@ -263,9 +255,29 @@ window.RIFT_GEN = (() => {
         break;
       }
     }
+    const rIdx = RARITIES.indexOf(rarity);
+
+    // 7. 十档精细六维演算（0=F ... 8=SSS, 9=∞破格）
+    // 按品阶与能力阶级严格控制上限：N/R 绝不泛滥 S+；SR 极少出 S；SSR/UR/EX 与今日最强方能解锁 SS / SSS / ∞破格！
+    let maxCap = 4; // N: B(4)
+    if (rIdx === 1) maxCap = 5; // R: A(5)
+    else if (rIdx === 2) maxCap = tier >= 2 ? 6 : 5; // SR: 最多 S(6)
+    else if (rIdx === 3) maxCap = tier >= 4 ? 9 : tier === 3 ? 7 : 6; // SSR: 四阶起解锁 SSS/∞，三阶最多 SS
+    else if (rIdx >= 4) maxCap = tier >= 4 ? 9 : tier === 3 ? 8 : 7;  // UR/EX: 完整顶格与破格
+
+    const statIndices = rawStatIndices.map(v => {
+      if (rIdx === 0) return Math.min(v >= 5 ? 5 : 4, v);
+      return Math.min(maxCap, v);
+    });
+    const allowBreakout = rIdx >= 4 && tier >= 5 && boost && boost[0] === 3;
+    const modCap = allowBreakout ? 9 : Math.min(maxCap, 8);
+    const allowSJump = rIdx >= 3 && tier >= 3;
+    if (trigger) applyStatMod(statIndices, trigger[3], Math.min(modCap, maxCap), false);
+    if (cost) applyStatMod(statIndices, cost[3], Math.min(modCap, maxCap), false);
+    if (boost) applyStatMod(statIndices, boost[3], modCap, allowSJump);
+    const stats = statIndices.map(v => STAT_GRADES[v]);
 
     let title = '';
-    const rIdx = RARITIES.indexOf(rarity);
     if (rIdx >= 3) {
       const list = TITLES[core.aspect] || ['星渊行者', '裂隙主宰', '终焉观测者'];
       title = list[Math.min(list.length - 1, rIdx - 3)];
