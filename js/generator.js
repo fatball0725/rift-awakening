@@ -430,10 +430,10 @@ window.RIFT_GEN = (() => {
           return buildEasterEggCard(matched, { mode: 'name', seed: finalSeed, customName, dailyDate });
         }
       }
-      // 3) 「漫游观测」约 6% 惊喜偶遇（基于 seed 确定性派生，分享 #code 链接可完美复现！）
+      // 3) 「漫游观测」约 7.5% 惊喜偶遇（基于 seed 确定性派生，分享 #code 链接可完美复现！）
       if (mode === 'random') {
         const eggRollRng = createRNG(finalSeed).fork('easter');
-        if (eggRollRng.next() < 0.06) {
+        if (eggRollRng.next() < 0.075) {
           const picked = eggsApi.pickRandom(createRNG(finalSeed).fork('easterPick'));
           if (picked) {
             return buildEasterEggCard(picked, { mode: 'random', seed: finalSeed, customName: '', dailyDate });
@@ -445,6 +445,12 @@ window.RIFT_GEN = (() => {
     const rootRng = createRNG(finalSeed);
     const traveler = generateTraveler(rootRng.fork('traveler'), mode === 'name' ? customName : '');
     const power = rollCardCore(rootRng.fork('power'));
+
+    // 特定能力自带专属像素形象（例如抽到「僵尸」时，行者像素画自动切换为清朝僵尸！）
+    if (power.core.name === '僵尸') {
+      traveler.specialAvatar = 'jiangshi';
+      traveler.traitName = '清朝官帽与镇尸黄符';
+    }
 
     return {
       mode,

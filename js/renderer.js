@@ -611,8 +611,9 @@ window.RIFT_RENDER = (() => {
   // 3. 32x32 高多样化像素 RPG 角色头像（8 种族特征 + 独立瞳色 + 12 发型 + 6 服装）
   // =========================================================================
   function drawAvatar(canvas, traveler) {
-    if (traveler && traveler.easterEggId && window.RIFT_EASTER_EGGS) {
-      window.RIFT_EASTER_EGGS.drawAvatar(canvas, traveler.easterEggId);
+    const customArt = traveler && (traveler.easterEggId || traveler.specialAvatar);
+    if (customArt && window.RIFT_EASTER_EGGS) {
+      window.RIFT_EASTER_EGGS.drawAvatar(canvas, customArt);
       return;
     }
     const W = 32, H = 32;
