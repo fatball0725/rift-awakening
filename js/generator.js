@@ -473,7 +473,7 @@ window.RIFT_GEN = (() => {
     const traveler = generateTraveler(rootRng.fork('traveler'), mode === 'name' ? customName : '');
     const power = rollCardCore(rootRng.fork('power'), forcedCoreName);
 
-    // 特定能力自带专属像素形象（僵尸 / 变身恐龙 / 变身史莱姆粘液）
+    // 特定能力自带专属像素形象、觉醒地或名字约束
     if (power.core.name === '僵尸') {
       traveler.specialAvatar = 'jiangshi';
       traveler.traitName = '清朝官帽与镇尸黄符';
@@ -483,6 +483,23 @@ window.RIFT_GEN = (() => {
     } else if (power.core.name === '变身史莱姆粘液') {
       traveler.specialAvatar = 'green_slime';
       traveler.traitName = '非牛顿流体翠绿粘液';
+    } else if (power.core.name === '柔情猫娘') {
+      traveler.specialAvatar = 'nekomimi';
+      traveler.raceName = '兽耳族（猫娘）';
+      traveler.traitName = '粉色长发与柔情猫耳';
+    } else if (power.core.name === '大黑天忿怒相') {
+      traveler.specialAvatar = 'mahakala';
+      traveler.wakePlace = '中国 西藏 冈仁波齐';
+      traveler.traitName = '大黑天玛哈嘎拉忿怒法相';
+    } else if (power.core.name === '电音rap') {
+      traveler.specialAvatar = 'rapper';
+      traveler.wakePlace = "美国 芝加哥 O'Block";
+      traveler.traitName = '脏辫与金链说唱歌手';
+      traveler.job = '地下说唱歌手';
+      if (mode !== 'name') {
+        const rapNames = ['Lil Volt', 'King Spark', 'Devon Brooks', 'Marcus Cole', 'Treyvon Moss', 'Darius Reed', 'Malik Carter', 'Jaylen Cross', 'Kobe Vance', 'Tyrese Blake'];
+        traveler.name = rootRng.fork('rapName').pick(rapNames);
+      }
     }
 
     return {
