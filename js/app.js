@@ -22,12 +22,28 @@
 
   const statusLine = $('statusLine');
   const nameInput = $('nameInput');
+  const charCodeInput = $('charCodeInput');
   const dailyBanner = $('dailyBanner');
   const bgmBtn = $('bgmBtn');
   const soundBtn = $('soundBtn');
+  const topShareBtn = $('topShareBtn');
   const ratesBtn = $('ratesBtn');
   const ratesModal = $('ratesModal');
   const closeRatesBtn = $('closeRatesBtn');
+  const shareModal = $('shareModal');
+  const closeShareBtn = $('closeShareBtn');
+  const shareScopeBar = $('shareScopeBar');
+  const shareQrCanvas = $('shareQrCanvas');
+  const shareQrCaption = $('shareQrCaption');
+  const shareCodeSection = $('shareCodeSection');
+  const shareCharCodeText = $('shareCharCodeText');
+  const copyCharCodeBtn = $('copyCharCodeBtn');
+  const savePosterBtn = $('savePosterBtn');
+  const copyShareTextBtn = $('copyShareTextBtn');
+  const copyShareLinkBtn = $('copyShareLinkBtn');
+  const shareDomainWrap = $('shareDomainWrap');
+  const shareBaseInput = $('shareBaseInput');
+  const resetShareBaseBtn = $('resetShareBaseBtn');
   const jumpArchiveBtn = $('jumpArchiveBtn');
   const againBtn = $('againBtn');
   const shareBtn = $('shareBtn');
@@ -228,6 +244,10 @@
       drawLabel.textContent = '① 启封今日最强';
       statusLine.textContent = '今日最耀眼的一页已备好，点按逐层翻阅';
       updateDailyBanner();
+    } else if (nextMode === 'code') {
+      drawLabel.textContent = '⌗ 查验人物档案';
+      statusLine.textContent = '输入好友发来的人物码（支持粘贴链接或文案），直接查看该角色人物卡';
+      setTimeout(() => charCodeInput && charCodeInput.focus(), 40);
     }
   }
 
@@ -329,7 +349,7 @@
     powerTitle.textContent = '';
     powerDesc.textContent = card.core.desc;
     powerNote.textContent = card.core.note ? `“${card.core.note}”` : '';
-    cardCode.textContent = '手记码 待定格';
+    cardCode.textContent = '人物码 待定格';
     cardModeTag.textContent = card.isEasterEgg
       ? (card.mode === 'name' ? '跨界彩蛋 · 专属唤出' : '跨界彩蛋 · 随机偶遇')
       : card.mode === 'daily' ? `UTC ${card.dailyDate}` : card.mode === 'name' ? '专属共鸣' : '漫游观测';
@@ -346,7 +366,7 @@
     purityTag.textContent = `共鸣度 ${card.purity.toFixed(1)}%`;
     powerTitle.textContent = card.title || '';
     storyQuote.textContent = card.story;
-    cardCode.textContent = `手记码 ${card.code}`;
+    cardCode.textContent = `人物码 ${card.charCode || card.code}`;
 
     affixList.innerHTML = '';
     const rows = [];
@@ -400,6 +420,29 @@
   // 第 ① 步：抽出行者（种族、像素小人、身份、觉醒地）
   function startStep1() {
     if (state !== 'idle') return;
+    if (mode === 'code') {
+      const raw = (charCodeInput ? charCodeInput.value : '').trim();
+      if (!raw) {
+        statusLine.textContent = '请先输入或粘贴人物码（例如 RF-XXXX 或 SP-GOJO）！';
+        statusLine.classList.add('err');
+        window.RIFT_AUDIO.playError();
+        if (charCodeInput) charCodeInput.focus();
+        return;
+      }
+      const found = window.RIFT_GEN.resolveCharCode(raw);
+      if (!found) {
+        statusLine.textContent = '未识别到有效的人物码，请检查是否完整复制（支持 RF- / SP- / DY- / NM-）';
+        statusLine.classList.add('err');
+        window.RIFT_AUDIO.playError();
+        if (charCodeInput) charCodeInput.focus();
+        return;
+      }
+      statusLine.classList.remove('err');
+      window.RIFT_AUDIO.playStepStamp(3, found.aspect.note);
+      inspectCardImmediately(found);
+      showToast(`已查验人物卡：${found.traveler.name} · 「${found.core.name}」`);
+      return;
+    }
     if (mode === 'name') {
       const val = window.RIFT_PRNG.normalizeName(nameInput.value);
       if (!val) {
@@ -500,63 +543,380 @@
   }
 
   // =========================================================================
-  // 分享摘录与 URL Hash 解析
+  // 转发扫码、人物码分享、离线二维码与扫码海报 PNG 导出
   // =========================================================================
-  function copyShare() {
-    if (!currentCard) return;
-    window.RIFT_AUDIO.playClick();
-    const c = currentCard;
-    const baseUrl = window.location.href.split('#')[0];
-    let shareUrl = baseUrl;
-    if (c.mode === 'name') {
-      shareUrl = `${baseUrl}#name=${encodeURIComponent(c.customName)}`;
-    } else if (c.mode === 'daily') {
-      shareUrl = `${baseUrl}#daily=${c.dailyDate}`;
-    } else {
-      shareUrl = `${baseUrl}#code=${c.code}`;
+  const SHARE_BASE_KEY = 'rift_share_base_v1';
+  let shareScope = 'card'; // 'card' | 'game'
+
+  function isLocalAddress(urlStr) {
+    return /^file:|\/\/(127\.0\.0\.1|localhost)(:|\/|$)/i.test(urlStr || '');
+  }
+
+  function getShareBaseUrl() {
+    try {
+      const saved = (localStorage.getItem(SHARE_BASE_KEY) || '').trim();
+      if (saved && /^https?:\/\//i.test(saved)) {
+        return saved.split('#')[0];
+      }
+    } catch (_) {}
+    return window.location.href.split('#')[0];
+  }
+
+  function buildShareUrl(scope = shareScope) {
+    const base = getShareBaseUrl();
+    if (scope === 'card' && currentCard) {
+      const cc = currentCard.charCode || currentCard.code;
+      return `${base}#char=${encodeURIComponent(cc)}`;
     }
+    return base;
+  }
 
-    const roleMeta = c.traveler.job ? `${c.traveler.raceName} · ${c.traveler.job}` : c.traveler.raceName;
-    const lines = [
-      `【裂隙觉醒录】${c.rarity.code} ${c.rarity.name} · 「${c.core.name}」（${c.aspect.name}·${c.tierObj.short}）`,
-      `行者：${c.traveler.name}（${roleMeta} ｜ 特征：${c.traveler.traitName}）`,
-      `觉醒地：${c.traveler.wakePlace}`,
-      `能力：${c.core.desc}`,
-    ];
-    if (c.core.note) lines.push(`批注：“${c.core.note}”`);
-    lines.push(`六维：${c.stats.join(' ')}`);
-    lines.push(`手记码：${c.code}`);
-    if (baseUrl.startsWith('http')) lines.push(`直达链接：${shareUrl}`);
+  function buildShareCopyText(scope = shareScope) {
+    const url = buildShareUrl(scope);
+    if (scope === 'card' && currentCard) {
+      const c = currentCard;
+      const cc = c.charCode || c.code;
+      const roleMeta = c.traveler.job ? `${c.traveler.raceName} · ${c.traveler.job}` : c.traveler.raceName;
+      const lines = [
+        `【裂隙觉醒录】${c.rarity.code} ${c.rarity.name} · 「${c.core.name}」（${c.aspect.name}·${c.tierObj.short}）`,
+        `行者：${c.traveler.name}（${roleMeta} ｜ 特征：${c.traveler.traitName}）`,
+        `觉醒地：${c.traveler.wakePlace}`,
+        `能力：${c.core.desc}`,
+      ];
+      if (c.core.note) lines.push(`批注：“${c.core.note}”`);
+      lines.push(`六维：${c.stats.join(' ')}`);
+      lines.push(`人物码：${cc}（打开网页→「人物码查卡」输入即可看卡）`);
+      if (/^https?:\/\//i.test(url)) lines.push(`扫码/直达：${url}`);
+      return lines.join('\n');
+    }
+    return [
+      '【裂隙觉醒录 · 异能观测手记】',
+      '490 项原创与致敬脑洞超能力 + 120 位跨次元隐藏彩蛋人物，三步翻开你在平行界域的觉醒档案！',
+      /^https?:\/\//i.test(url) ? `点击或扫码开玩：${url}` : '快来看看你觉醒了什么奇异超能力！',
+    ].join('\n');
+  }
 
-    const text = lines.join('\n');
+  function copyTextToClipboard(text, successMsg) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(
-        () => showToast('已复制手记摘录与分享链接！'),
-        () => fallbackCopy(text)
+        () => showToast(successMsg),
+        () => fallbackCopy(text, successMsg)
       );
     } else {
-      fallbackCopy(text);
+      fallbackCopy(text, successMsg);
     }
   }
 
-  function fallbackCopy(text) {
+  function fallbackCopy(text, successMsg = '已复制到剪贴板！') {
     const ta = document.createElement('textarea');
     ta.value = text;
     document.body.appendChild(ta);
     ta.select();
     try {
       document.execCommand('copy');
-      showToast('已复制手记摘录！');
+      showToast(successMsg);
     } catch (_) {
       showToast('复制失败，请手动选中复制');
     }
     document.body.removeChild(ta);
   }
 
+  function renderShareModalState() {
+    const hasCard = Boolean(currentCard && state === 'done');
+    if (!hasCard) shareScope = 'game';
+    shareScopeBar.hidden = !hasCard;
+
+    shareScopeBar.querySelectorAll('.share-tab').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.scope === shareScope));
+    });
+
+    const isCardMode = hasCard && shareScope === 'card';
+    shareCodeSection.hidden = !isCardMode;
+    if (isCardMode) {
+      shareCharCodeText.textContent = currentCard.charCode || currentCard.code;
+      shareQrCaption.textContent = `手机 / 微信扫一扫，直达「${currentCard.traveler.name}」的完整人物卡`;
+      savePosterBtn.textContent = '保存人物卡扫码海报 PNG';
+    } else {
+      shareQrCaption.textContent = '手机 / 微信扫一扫，直接打开《裂隙觉醒录》测测超能力';
+      savePosterBtn.textContent = '保存邀请扫码海报 PNG';
+    }
+
+    const url = buildShareUrl(shareScope);
+    if (window.RIFT_QR) {
+      window.RIFT_QR.drawToCanvas(shareQrCanvas, url, { size: 220, fg: '#3b2d22', bg: '#fffdf7' });
+    }
+
+    // 本机预览或已设置自定义地址时，展示可实时编辑的分享网址框
+    const rawPageUrl = window.location.href.split('#')[0];
+    let savedBase = '';
+    try { savedBase = (localStorage.getItem(SHARE_BASE_KEY) || '').trim(); } catch (_) {}
+    shareDomainWrap.hidden = !isLocalAddress(rawPageUrl) && !savedBase;
+    if (document.activeElement !== shareBaseInput) {
+      shareBaseInput.value = savedBase || rawPageUrl;
+    }
+  }
+
+  function openShareModal(preferScope) {
+    window.RIFT_AUDIO.playClick();
+    const hasCard = Boolean(currentCard && state === 'done');
+    shareScope = (preferScope === 'game' || !hasCard) ? 'game' : 'card';
+    renderShareModalState();
+    shareModal.hidden = false;
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth, maxLines) {
+    const lines = [];
+    let cur = '';
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '\n') {
+        lines.push(cur);
+        cur = '';
+        if (lines.length >= maxLines) return lines;
+        continue;
+      }
+      const next = cur + ch;
+      if (ctx.measureText(next).width > maxWidth && cur) {
+        lines.push(cur);
+        cur = ch;
+        if (lines.length >= maxLines) {
+          lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + '…';
+          return lines;
+        }
+      } else {
+        cur = next;
+      }
+    }
+    if (cur && lines.length < maxLines) lines.push(cur);
+    return lines;
+  }
+
+  function exportSharePoster() {
+    window.RIFT_AUDIO.playClick();
+    const isCardMode = Boolean(currentCard && state === 'done' && shareScope === 'card');
+    const url = buildShareUrl(shareScope);
+
+    const W = 720;
+    const H = isCardMode ? 1040 : 780;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    // 1. 米棕羊皮纸底 + 像素点阵纹理 + 双层手账框
+    ctx.fillStyle = '#f5eedf';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#e5dac4';
+    for (let y = 24; y < H; y += 24) {
+      for (let x = 24; x < W; x += 24) ctx.fillRect(x, y, 2, 2);
+    }
+    ctx.fillStyle = '#faf5e8';
+    ctx.fillRect(28, 28, W - 56, H - 56);
+    ctx.strokeStyle = '#594534';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(28, 28, W - 56, H - 56);
+    ctx.strokeStyle = '#d4c4a8';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(42, 42, W - 84, H - 84);
+
+    // 顶部栏
+    ctx.fillStyle = '#6b5340';
+    ctx.fillRect(42, 42, W - 84, 62);
+    ctx.fillStyle = '#faf5e8';
+    ctx.font = 'bold 28px "Fusion Pixel 12px", "Microsoft YaHei", monospace';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('裂隙觉醒录 · 异能观测手记', 68, 73);
+    ctx.font = '18px "Fusion Pixel 10px", "Microsoft YaHei", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#e6d8be';
+    ctx.fillText(isCardMode ? '平行界域行者档案' : '490 项异能 · 120 彩蛋', W - 68, 73);
+    ctx.textAlign = 'left';
+
+    // 生成离屏二维码 Canvas
+    const qrCanvas = document.createElement('canvas');
+    if (window.RIFT_QR) {
+      window.RIFT_QR.drawToCanvas(qrCanvas, url, { size: 220, fg: '#3b2d22', bg: '#fffdf7' });
+    }
+
+    if (isCardMode) {
+      const c = currentCard;
+      const cc = c.charCode || c.code;
+
+      // 角色肖像区
+      const avX = 68, avY = 132, avS = 168;
+      ctx.fillStyle = '#594534';
+      ctx.fillRect(avX - 4, avY - 4, avS + 8, avS + 8);
+      ctx.drawImage(avatarCanvas, avX, avY, avS, avS);
+
+      // 右侧角色档案
+      const infoX = 262;
+      ctx.fillStyle = c.isEasterEgg ? '#a8712a' : c.rarity.color;
+      ctx.fillRect(infoX, 132, 162, 34);
+      ctx.fillStyle = '#fffdf7';
+      ctx.font = 'bold 20px "Fusion Pixel 12px", "Microsoft YaHei", monospace';
+      ctx.fillText(c.isEasterEgg ? '✦ 跨界彩蛋' : `${c.rarity.code} ${c.rarity.name}`, infoX + 14, 149);
+
+      ctx.fillStyle = '#735c47';
+      ctx.font = '18px "Fusion Pixel 10px", "Microsoft YaHei", monospace';
+      ctx.fillText(`${c.aspect.name} · ${c.tierObj.short} · 共鸣 ${c.purity.toFixed(1)}%`, infoX + 174, 149);
+
+      ctx.fillStyle = '#3b2d22';
+      ctx.font = 'bold 34px "Fusion Pixel 12px", "Microsoft YaHei", monospace';
+      ctx.fillText(c.traveler.name, infoX, 198);
+
+      ctx.font = '19px "Fusion Pixel 10px", "Microsoft YaHei", monospace';
+      ctx.fillStyle = '#594534';
+      const meta1 = `种族：${c.traveler.raceName}  ｜  特征：${c.traveler.traitName || '—'}`;
+      const meta2 = `觉醒地：${c.traveler.wakePlace}`;
+      ctx.fillText(wrapCanvasText(ctx, meta1, W - infoX - 66, 1)[0] || '', infoX, 240);
+      ctx.fillText(wrapCanvasText(ctx, meta2, W - infoX - 66, 1)[0] || '', infoX, 272);
+
+      // 虚线分隔
+      ctx.strokeStyle = '#cbbba0';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(68, 326);
+      ctx.lineTo(W - 68, 326);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 能力主体区
+      ctx.fillStyle = '#3b2d22';
+      ctx.font = 'bold 36px "Fusion Pixel 12px", "Microsoft YaHei", monospace';
+      ctx.fillText(`「${c.core.name}」`, 64, 368);
+
+      let cursorY = 412;
+      ctx.font = '21px "Fusion Pixel 10px", "Microsoft YaHei", monospace';
+      ctx.fillStyle = '#473629';
+      const descLines = wrapCanvasText(ctx, c.core.desc, W - 136, 4);
+      descLines.forEach((ln) => {
+        ctx.fillText(ln, 68, cursorY);
+        cursorY += 32;
+      });
+
+      if (c.core.note) {
+        cursorY += 6;
+        const noteLines = wrapCanvasText(ctx, `“${c.core.note}”`, W - 176, 2);
+        const boxH = noteLines.length * 28 + 20;
+        ctx.fillStyle = '#efe5d0';
+        ctx.fillRect(68, cursorY - 12, W - 136, boxH);
+        ctx.fillStyle = '#a66332';
+        ctx.fillRect(68, cursorY - 12, 6, boxH);
+        ctx.fillStyle = '#6b5340';
+        ctx.font = '19px "Fusion Pixel 10px", "Microsoft YaHei", monospace';
+        noteLines.forEach((ln, idx) => {
+          ctx.fillText(ln, 88, cursorY + 12 + idx * 28);
+        });
+        cursorY += boxH + 14;
+      }
+
+      // 六维数据条
+      const statY = Math.max(cursorY + 10, 628);
+      ctx.fillStyle = '#f2ead9';
+      ctx.fillRect(68, statY, W - 136, 86);
+      ctx.strokeStyle = '#d4c4a8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(68, statY, W - 136, 86);
+      const labels = window.RIFT_DATA.STAT_LABELS;
+      const colW = (W - 136) / 6;
+      for (let i = 0; i < 6; i++) {
+        const cx = 68 + colW * i + colW / 2;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#7d6854';
+        ctx.font = '17px "Fusion Pixel 10px", "Microsoft YaHei", monospace';
+        ctx.fillText(labels[i], cx, statY + 26);
+        const val = c.statValues[i];
+        ctx.fillStyle = val >= 9 ? '#b83232' : val >= 6 ? '#b8681f' : '#3b2d22';
+        ctx.font = 'bold 24px "Fusion Pixel 12px", "Microsoft YaHei", monospace';
+        ctx.fillText(val >= 9 ? '∞破格' : c.stats[i], cx, statY + 60);
+      }
+      ctx.textAlign = 'left';
+
+      // 底部扫码与人物码区
+      const footY = 754;
+      ctx.fillStyle = '#efe5d0';
+      ctx.fillRect(68, footY, W - 136, 220);
+      ctx.strokeStyle = '#8a7560';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(68, footY, W - 136, 220);
+
+      // 左侧人物码与指引
+      ctx.fillStyle = '#594534';
+      ctx.font = 'bold 22px "Fusion Pixel 12px", "Microsoft YaHei", monospace';
+      ctx.fillText('✦ 扫右侧二维码直达此人物卡', 94, footY + 46);
+
+      ctx.fillStyle = '#7d6854';
+      ctx.font = '17px "Fusion Pixel 10px", "Microsoft YaHei", monospace';
+      ctx.fillText('也可打开游戏 →「人物码查卡」输入下方编码：', 94, footY + 84);
+
+      ctx.fillStyle = '#fffdf7';
+      ctx.fillRect(94, footY + 106, 336, 48);
+      ctx.strokeStyle = '#a66332';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(94, footY + 106, 336, 48);
+      ctx.fillStyle = '#a64d24';
+      ctx.font = 'bold 22px "Fusion Pixel 12px", "Microsoft YaHei", monospace';
+      ctx.fillText(cc, 108, footY + 130);
+
+      ctx.fillStyle = '#7d6854';
+      ctx.font = '16px "Fusion Pixel 10px", "Microsoft YaHei", monospace';
+      ctx.fillText('测测你在平行界域觉醒了什么超能力', 94, footY + 184);
+
+      // 右侧二维码
+      const qx = W - 68 - 196, qy = footY + 16;
+      ctx.fillStyle = '#594534';
+      ctx.fillRect(qx - 4, qy - 4, 184 + 8, 184 + 8);
+      ctx.drawImage(qrCanvas, qx, qy, 184, 184);
+    } else {
+      // 游戏邀请海报
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#3b2d22';
+      ctx.font = 'bold 40px "Fusion Pixel 12px", "Microsoft YaHei", monospace';
+      ctx.fillText('测测你在平行界域的超能力', W / 2, 162);
+
+      ctx.fillStyle = '#6b5340';
+      ctx.font = '20px "Fusion Pixel 10px", "Microsoft YaHei", monospace';
+      ctx.fillText('490 项奇趣原创与致敬异能 · 120 位跨次元彩蛋人物', W / 2, 208);
+      ctx.fillText('支持输入名字专属测试、每日最强与人物码互查', W / 2, 240);
+
+      const qSize = 290;
+      const qx = Math.floor((W - qSize) / 2);
+      const qy = 286;
+      ctx.fillStyle = '#594534';
+      ctx.fillRect(qx - 6, qy - 6, qSize + 12, qSize + 12);
+      ctx.drawImage(qrCanvas, qx, qy, qSize, qSize);
+
+      ctx.fillStyle = '#594534';
+      ctx.font = 'bold 24px "Fusion Pixel 12px", "Microsoft YaHei", monospace';
+      ctx.fillText('微信 / 手机扫一扫 · 即刻翻开手记', W / 2, 636);
+
+      ctx.fillStyle = '#8a7560';
+      ctx.font = '16px "Fusion Pixel 10px", "Microsoft YaHei", monospace';
+      ctx.fillText('星渊观测手记 #042 · 记述多重界域里的寻常与奇迹', W / 2, 682);
+      ctx.textAlign = 'left';
+    }
+
+    const link = document.createElement('a');
+    const safeName = isCardMode ? currentCard.traveler.name.replace(/[\\/:*?"<>|\s]+/g, '_') : '扫码邀请';
+    link.download = `裂隙觉醒录-${safeName}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast('已生成并保存复古像素扫码海报 PNG！');
+  }
+
   function checkUrlHash() {
     const hash = window.location.hash.replace(/^#/, '');
     if (!hash) return;
     const params = new URLSearchParams(hash);
+    if (params.has('char')) {
+      const card = window.RIFT_GEN.resolveCharCode(params.get('char'));
+      if (card) {
+        inspectCardImmediately(card);
+        return;
+      }
+    }
     if (params.has('name')) {
       const nm = window.RIFT_PRNG.normalizeName(params.get('name'));
       if (nm) {
@@ -583,9 +943,8 @@
       }
     }
     if (params.has('code')) {
-      const seed = window.RIFT_PRNG.codeToSeed(params.get('code'));
-      if (seed !== null) {
-        const card = window.RIFT_GEN.generateCard({ mode: 'random', seed });
+      const card = window.RIFT_GEN.resolveCharCode(params.get('code'));
+      if (card) {
         inspectCardImmediately(card);
       }
     }
@@ -628,11 +987,15 @@
 
   // 键盘空格 / 回车一步步推进
   window.addEventListener('keydown', (e) => {
-    if (e.target === nameInput) {
-      if (e.key === 'Enter' && state === 'idle') {
+    if (e.target === nameInput || e.target === charCodeInput || e.target === shareBaseInput) {
+      if (e.key === 'Enter' && (e.target === nameInput || e.target === charCodeInput) && state === 'idle') {
         e.preventDefault();
         startStep1();
       }
+      return;
+    }
+    if (!shareModal.hidden) {
+      if (e.key === 'Escape') shareModal.hidden = true;
       return;
     }
     if (!ratesModal.hidden) {
@@ -742,8 +1105,63 @@
   });
 
   againBtn.addEventListener('click', () => returnToIdle(mode));
-  shareBtn.addEventListener('click', copyShare);
+  shareBtn.addEventListener('click', () => openShareModal('card'));
+  topShareBtn.addEventListener('click', () => openShareModal(state === 'done' && currentCard ? 'card' : 'game'));
   tryMineBtn.addEventListener('click', () => returnToIdle('name'));
+
+  // 卡面底部点击人物码直接复制
+  cardCode.addEventListener('click', () => {
+    if (!currentCard || state !== 'done') return;
+    window.RIFT_AUDIO.playClick();
+    const cc = currentCard.charCode || currentCard.code;
+    copyTextToClipboard(cc, `已复制人物码：${cc}`);
+  });
+
+  // 转发扫码弹窗交互
+  closeShareBtn.addEventListener('click', () => {
+    window.RIFT_AUDIO.playClick();
+    shareModal.hidden = true;
+  });
+  shareModal.addEventListener('click', (e) => {
+    if (e.target === shareModal) shareModal.hidden = true;
+  });
+  shareScopeBar.querySelectorAll('.share-tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      window.RIFT_AUDIO.playClick();
+      shareScope = btn.dataset.scope === 'game' ? 'game' : 'card';
+      renderShareModalState();
+    });
+  });
+  copyCharCodeBtn.addEventListener('click', () => {
+    if (!currentCard) return;
+    window.RIFT_AUDIO.playClick();
+    const cc = currentCard.charCode || currentCard.code;
+    copyTextToClipboard(cc, `已复制人物码：${cc}`);
+  });
+  copyShareTextBtn.addEventListener('click', () => {
+    window.RIFT_AUDIO.playClick();
+    copyTextToClipboard(buildShareCopyText(shareScope), '已复制转发文案与人物码！');
+  });
+  copyShareLinkBtn.addEventListener('click', () => {
+    window.RIFT_AUDIO.playClick();
+    copyTextToClipboard(buildShareUrl(shareScope), '已复制扫码直达链接！');
+  });
+  savePosterBtn.addEventListener('click', exportSharePoster);
+  shareBaseInput.addEventListener('input', () => {
+    const val = shareBaseInput.value.trim();
+    try {
+      if (val && /^https?:\/\//i.test(val)) localStorage.setItem(SHARE_BASE_KEY, val);
+      else if (!val) localStorage.removeItem(SHARE_BASE_KEY);
+    } catch (_) {}
+    renderShareModalState();
+  });
+  resetShareBaseBtn.addEventListener('click', () => {
+    window.RIFT_AUDIO.playClick();
+    try { localStorage.removeItem(SHARE_BASE_KEY); } catch (_) {}
+    shareBaseInput.value = window.location.href.split('#')[0];
+    renderShareModalState();
+    showToast('已恢复为当前页面地址');
+  });
 
   clearHistBtn.addEventListener('click', () => {
     if (!archive.history.length && archive.total === 0) return;

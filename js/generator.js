@@ -398,7 +398,7 @@ window.RIFT_GEN = (() => {
       note: egg.powerNote || '',
     };
 
-    return {
+    const eggCard = {
       mode,
       seed,
       code: seedToCode(seed),
@@ -431,6 +431,8 @@ window.RIFT_GEN = (() => {
         totalScore: Math.round((sumVal / 54) * 100),
       },
     };
+    eggCard.charCode = window.RIFT_PRNG.encodeCharCode(eggCard);
+    return eggCard;
   }
 
   function generateCard({ mode = 'random', seed, customName = '', dailyDate = '', easterEggId = '', forcedCoreName = '' } = {}) {
@@ -502,7 +504,7 @@ window.RIFT_GEN = (() => {
       }
     }
 
-    return {
+    const card = {
       mode,
       seed: finalSeed,
       code: seedToCode(finalSeed),
@@ -511,6 +513,32 @@ window.RIFT_GEN = (() => {
       traveler,
       ...power,
     };
+    card.charCode = window.RIFT_PRNG.encodeCharCode(card);
+    return card;
+  }
+
+  // 解析任意人物码（RF- / SP- / DY- / NM- / 分享链接 / 转发文案）并还原对应人物卡
+  function resolveCharCode(raw) {
+    const parsed = window.RIFT_PRNG.decodeCharCode(raw);
+    if (!parsed) return null;
+    if (parsed.type === 'daily') {
+      return getDailyStrongest(parsed.dailyDate);
+    }
+    if (parsed.type === 'egg') {
+      const eggsApi = window.RIFT_EASTER_EGGS;
+      if (!eggsApi) return null;
+      const egg = eggsApi.findById(parsed.easterEggId) || eggsApi.findByName(parsed.easterEggId);
+      if (!egg) return null;
+      const useSeed = parsed.seed != null ? parsed.seed : nameToSeed(egg.name);
+      return buildEasterEggCard(egg, { mode: 'name', seed: useSeed, customName: egg.name });
+    }
+    if (parsed.type === 'name') {
+      return generateCard({ mode: 'name', customName: parsed.customName });
+    }
+    if (parsed.type === 'random') {
+      return generateCard({ mode: 'random', seed: parsed.seed });
+    }
+    return null;
   }
 
   const dailyCache = new Map();
@@ -545,6 +573,7 @@ window.RIFT_GEN = (() => {
 
   return {
     generateCard,
+    resolveCharCode,
     getDailyStrongest,
     DAILY_COHORT_SIZE,
   };

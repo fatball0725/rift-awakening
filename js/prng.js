@@ -100,6 +100,117 @@ window.RIFT_PRNG = (() => {
     return hashString(`RIFT_NAME_V1::${norm}`);
   }
 
+  // UTF-8 <-> Base64URL（用于将自定义名字编码为紧凑人物码 NM-...）
+  function utf8ToBase64Url(str) {
+    let bytes;
+    if (typeof TextEncoder !== 'undefined') {
+      bytes = new TextEncoder().encode(str);
+    } else {
+      const bin = unescape(encodeURIComponent(str));
+      bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    }
+    let binStr = '';
+    for (let i = 0; i < bytes.length; i++) binStr += String.fromCharCode(bytes[i]);
+    return btoa(binStr).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function base64UrlToUtf8(b64) {
+    try {
+      let std = String(b64 || '').replace(/-/g, '+').replace(/_/g, '/');
+      while (std.length % 4) std += '=';
+      const binStr = atob(std);
+      const bytes = new Uint8Array(binStr.length);
+      for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+      if (typeof TextDecoder !== 'undefined') {
+        return new TextDecoder().decode(bytes);
+      }
+      return decodeURIComponent(escape(binStr));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // 统一人物码编码（支持漫游卡 RF- / 彩蛋卡 SP- / 每日最强 DY- / 名字专属卡 NM-）
+  function encodeCharCode(card) {
+    if (!card) return '';
+    if (card.mode === 'daily' && card.dailyDate) {
+      return `DY-${card.dailyDate.replace(/-/g, '')}`;
+    }
+    if (card.isEasterEgg && card.easterEggId) {
+      // 漫游偶遇彩蛋使用 RF- 码即可确定性复现；名字唤出/专属彩蛋用可读 SP- 人物码
+      if (card.mode === 'random') return seedToCode(card.seed);
+      const sPart = seedToCode(card.seed).replace(/^RF-/, '');
+      return `SP-${String(card.easterEggId).toUpperCase()}-${sPart}`;
+    }
+    if (card.mode === 'name' && card.customName) {
+      return `NM-${utf8ToBase64Url(normalizeName(card.customName))}`;
+    }
+    return seedToCode(card.seed);
+  }
+
+  // 统一人物码解析（容错：支持直接粘贴人物码、分享链接或整段转发文案！）
+  function decodeCharCode(raw) {
+    if (!raw) return null;
+    let text = String(raw).trim();
+    if (!text) return null;
+
+    // 1) 若粘贴了完整链接（含 #char= / #code= / #name= / #daily=）
+    const hashIdx = text.indexOf('#');
+    if (hashIdx !== -1 && /(char|code|name|daily)=/i.test(text.slice(hashIdx + 1))) {
+      const frag = text.slice(hashIdx + 1).split(/\s/)[0];
+      const params = new URLSearchParams(frag);
+      if (params.get('char')) text = params.get('char').trim();
+      else if (params.get('code')) text = params.get('code').trim();
+      else if (params.get('daily')) {
+        const d = params.get('daily').trim();
+        return { type: 'daily', dailyDate: d };
+      } else if (params.get('name')) {
+        const nm = normalizeName(params.get('name'));
+        if (nm) return { type: 'name', customName: nm };
+      }
+    }
+
+    // 2) 若粘贴了整段转发文案，自动从中提取人物码/手记码
+    const inlineMatch = text.match(/(?:SP-[A-Za-z0-9_]+(?:-[23456789A-Za-z]{4,9})?|NM-[A-Za-z0-9_-]{2,80}|DY-\d{8}|RF-[23456789A-HJ-NP-Z]{4,9})/i);
+    if (inlineMatch) {
+      text = inlineMatch[0].trim();
+    }
+
+    const upper = text.toUpperCase();
+
+    // A) 每日最强：DY-YYYYMMDD
+    const dyMatch = upper.match(/^DY-?(\d{4})(\d{2})(\d{2})$/);
+    if (dyMatch) {
+      return { type: 'daily', dailyDate: `${dyMatch[1]}-${dyMatch[2]}-${dyMatch[3]}` };
+    }
+
+    // B) 跨界彩蛋：SP-<ID>-<SEED> 或简写 SP-<ID>
+    const spMatch = upper.match(/^SP-([A-Z0-9_]+)(?:-([23456789A-HJ-NP-Z]{4,9}))?$/);
+    if (spMatch) {
+      const eggId = spMatch[1].toLowerCase();
+      const parsedSeed = spMatch[2] ? codeToSeed(`RF-${spMatch[2]}`) : null;
+      return { type: 'egg', easterEggId: eggId, seed: parsedSeed };
+    }
+
+    // C) 名字专属：NM-<Base64Url>
+    const nmMatch = text.match(/^NM-([A-Za-z0-9_-]{2,120})$/i);
+    if (nmMatch) {
+      const decoded = base64UrlToUtf8(nmMatch[1]);
+      const nm = normalizeName(decoded);
+      if (nm) return { type: 'name', customName: nm };
+      return null;
+    }
+
+    // D) 漫游随机码：RF-XXXXXXX（也允许省略 RF- 前缀）
+    const seed = codeToSeed(upper);
+    if (seed !== null) {
+      return { type: 'random', seed };
+    }
+
+    return null;
+  }
+
   function getTodayUTC() {
     const now = new Date();
     const y = now.getUTCFullYear();
@@ -121,6 +232,8 @@ window.RIFT_PRNG = (() => {
     codeToSeed,
     normalizeName,
     nameToSeed,
+    encodeCharCode,
+    decodeCharCode,
     getTodayUTC,
   };
 })();

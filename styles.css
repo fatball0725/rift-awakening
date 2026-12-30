@@ -276,7 +276,8 @@ button {
 }
 
 .stage[data-mode='name'] .extra-name,
-.stage[data-mode='daily'] .extra-daily {
+.stage[data-mode='daily'] .extra-daily,
+.stage[data-mode='code'] .extra-code {
   display: flex;
 }
 
@@ -1192,9 +1193,9 @@ button {
 
   .top-actions {
     width: 100%;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 6px;
-    justify-content: space-between;
+    justify-content: flex-start;
   }
 
   .pill-btn {
@@ -1233,12 +1234,12 @@ button {
 
   .mode-tabs {
     width: 100%;
-    flex-wrap: nowrap;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 6px;
   }
 
   .mode-tab {
-    flex: 1;
     font: 13px/20px var(--f10);
     padding: 5px 4px;
     white-space: nowrap;
@@ -1560,4 +1561,146 @@ button {
     font-size: 13px;
     padding: 6px 4px;
   }
+}
+
+/* 可点击复制人物码按钮 */
+.card-code-btn {
+  background: transparent;
+  padding: 0 4px;
+  margin-left: -4px;
+  color: var(--ink-mute);
+  font: inherit;
+  border-bottom: 1px dashed #bfa98a;
+  cursor: pointer;
+}
+
+.card-code-btn:hover {
+  color: var(--accent-dark);
+  border-bottom-color: var(--accent-dark);
+}
+
+/* 转发扫码 & 人物码弹窗 */
+.share-modal-box {
+  max-width: 480px;
+}
+
+.share-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.share-tab {
+  font: 16px/24px var(--f10);
+  padding: 5px 10px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.share-tab[aria-pressed='true'] {
+  background: #594534;
+  color: #faf5e8;
+}
+
+.share-qr-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 14px;
+}
+
+.share-qr-frame {
+  padding: 10px;
+  background: #fffdf7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#shareQrCanvas {
+  display: block;
+  width: 210px;
+  height: 210px;
+  image-rendering: pixelated;
+}
+
+.share-qr-caption {
+  margin: 0 !important;
+  text-align: center;
+  font: 14px/20px var(--f10) !important;
+  color: var(--ink-mute) !important;
+}
+
+.share-code-section {
+  background: #f2ead9;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-left: 3px solid var(--accent);
+}
+
+.share-code-label {
+  font: 13px/18px var(--f10);
+  color: var(--ink-mute);
+  margin-bottom: 6px;
+}
+
+.share-code-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.share-code-value {
+  font: 18px/26px var(--f12);
+  color: var(--accent-dark);
+  letter-spacing: 1px;
+  word-break: break-all;
+  user-select: all;
+}
+
+.share-btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.share-btn-grid #savePosterBtn {
+  grid-column: 1 / -1;
+}
+
+.share-btn-grid .px-btn {
+  font: 16px/24px var(--f12);
+  padding: 7px 10px;
+  text-align: center;
+}
+
+.share-domain-box {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 2px dashed #d4c4a8;
+}
+
+.share-domain-tip {
+  font: 13px/19px var(--f10);
+  color: var(--ink-mute);
+  margin-bottom: 6px;
+}
+
+.share-domain-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.share-domain-input {
+  flex: 1;
+  width: auto !important;
+  font: 14px/20px var(--f10) !important;
+  padding: 5px 8px !important;
 }

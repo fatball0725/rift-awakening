@@ -22,6 +22,7 @@
       <div class="top-actions">
         <button id="bgmBtn" class="pill-btn px-box" type="button" aria-pressed="true">♪ 背景音乐：开</button>
         <button id="soundBtn" class="pill-btn px-box" type="button" aria-pressed="true">音效：开</button>
+        <button id="topShareBtn" class="pill-btn px-box" type="button">转发扫码</button>
         <button id="ratesBtn" class="pill-btn px-box" type="button">手记规则</button>
         <button id="jumpArchiveBtn" class="pill-btn px-box" type="button">翻阅记录</button>
       </div>
@@ -89,7 +90,7 @@
                 <ul id="affixList" class="affix-list"></ul>
                 <p id="storyQuote" class="story-quote">—</p>
                 <div class="card-foot">
-                  <span id="cardCode">手记码 待定格</span>
+                  <button id="cardCode" class="card-code-btn" type="button" title="点击复制人物码">人物码 待定格</button>
                   <span id="cardModeTag">漫游观测</span>
                 </div>
               </article>
@@ -123,7 +124,7 @@
 
                 <div class="result-actions">
                   <button id="againBtn" class="px-btn" type="button">再翻新页</button>
-                  <button id="shareBtn" class="px-btn alt" type="button">摘录分享</button>
+                  <button id="shareBtn" class="px-btn alt" type="button">转发 / 扫码</button>
                   <button id="tryMineBtn" class="px-btn alt" type="button" hidden>测测我的能力</button>
                 </div>
               </aside>
@@ -154,6 +155,7 @@
               <button class="mode-tab px-box" data-mode="random" type="button" aria-pressed="true">✦ 漫游观测</button>
               <button class="mode-tab px-box" data-mode="name" type="button" aria-pressed="false">✎ 测测我的能力</button>
               <button class="mode-tab px-box" data-mode="daily" type="button" aria-pressed="false">★ 今日最强觉醒</button>
+              <button class="mode-tab px-box" data-mode="code" type="button" aria-pressed="false">⌗ 人物码查卡</button>
             </div>
 
             <div class="mode-extra extra-name">
@@ -166,6 +168,13 @@
             <div class="mode-extra extra-daily">
               <div id="dailyBanner" class="daily-pill px-box">今日 UTC 2026-01-01 · 距下次刷新 00:00:00</div>
               <p class="hint-small">每日在 10,000 次同源裂隙波动中，拾取当日最为耀眼的一页</p>
+            </div>
+
+            <div class="mode-extra extra-code">
+              <div class="name-row">
+                <input id="charCodeInput" class="px-input" type="text" maxlength="160" placeholder="输入人物码（如 RF-XXXX / SP-GOJO）…" autocomplete="off">
+              </div>
+              <p class="hint-small">输入好友分享的人物码（也支持直接粘贴链接或整段转发文案），即刻查看该角色人物卡</p>
             </div>
           </div>
         </div>
@@ -222,6 +231,55 @@
         <li><b>跨界致敬彩蛋</b>：手记中藏有 <span id="modalEggCount">120</span> 位来自平行次元的特别来客（附专属手绘像素肖像与经典批注）；既可在「漫游观测」中凭缘偶遇，也可在「测测我的能力」中直接写下 TA 的中/英文名唤出！</li>
         <li><b>今日最强觉醒</b>：按世界标准时间（UTC）每日生成 10,000 个独立同源观测样本，筛选其中综合稀有度最高的一页，全网当日一致。</li>
       </ul>
+      <h4>四、人物码查卡与转发扫码玩</h4>
+      <ul>
+        <li><b>人物码</b>：每张人物卡底部都会生成唯一人物码（漫游 <code>RF-</code> / 跨界彩蛋 <code>SP-</code> / 每日最强 <code>DY-</code> / 名字专属 <code>NM-</code>）。复制发给好友，在「⌗ 人物码查卡」粘贴人物码、链接或整段文案即可精准查看同一张人物卡！</li>
+        <li><b>扫码转发与海报</b>：点按顶部或卡片上的「转发扫码」，可实时生成离线二维码与复古像素扫码海报 PNG，手机扫码即刻直达此人物卡或直接开玩。</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 转发扫码 & 人物码弹窗 -->
+  <div id="shareModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-box share-modal-box px-box">
+      <div class="modal-head">
+        <h3 id="shareModalTitle">转发扫码 · 人物码分享</h3>
+        <button id="closeShareBtn" class="pill-btn px-box" type="button">合上</button>
+      </div>
+
+      <div id="shareScopeBar" class="share-tabs">
+        <button class="share-tab px-box" data-scope="card" type="button" aria-pressed="true">分享此人物卡</button>
+        <button class="share-tab px-box" data-scope="game" type="button" aria-pressed="false">分享游戏给好友</button>
+      </div>
+
+      <div class="share-qr-stage">
+        <div class="share-qr-frame px-box">
+          <canvas id="shareQrCanvas" width="220" height="220"></canvas>
+        </div>
+        <p id="shareQrCaption" class="share-qr-caption">手机 / 微信扫一扫，即刻查看此人物卡并测测你的超能力</p>
+      </div>
+
+      <div id="shareCodeSection" class="share-code-section">
+        <div class="share-code-label">专属人物码（好友在「人物码查卡」输入即可直达本卡）</div>
+        <div class="share-code-row">
+          <code id="shareCharCodeText" class="share-code-value">RF-XXXXXXX</code>
+          <button id="copyCharCodeBtn" class="pill-btn px-box" type="button">复制人物码</button>
+        </div>
+      </div>
+
+      <div class="share-btn-grid">
+        <button id="savePosterBtn" class="px-btn" type="button">保存扫码海报 PNG</button>
+        <button id="copyShareTextBtn" class="px-btn alt" type="button">复制转发文案</button>
+        <button id="copyShareLinkBtn" class="px-btn alt" type="button">复制直达链接</button>
+      </div>
+
+      <div id="shareDomainWrap" class="share-domain-box" hidden>
+        <div class="share-domain-tip">当前为本机预览地址，若需用手机扫码打开，请填入你部署的网址或局域网地址（二维码自动更新）：</div>
+        <div class="share-domain-row">
+          <input id="shareBaseInput" class="px-input share-domain-input" type="url" placeholder="例如 https://你的域名/ 或 http://192.168.1.8:8765/" autocomplete="off">
+          <button id="resetShareBaseBtn" class="pill-btn px-box" type="button">恢复</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -234,6 +292,7 @@
   <script src="js/generator.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/renderer.js"></script>
+  <script src="js/qrcode.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
