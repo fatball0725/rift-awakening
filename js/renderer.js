@@ -608,12 +608,235 @@ window.RIFT_RENDER = (() => {
   }
 
   // =========================================================================
-  // 3. 32x32 高多样化像素 RPG 角色头像（8 种族特征 + 独立瞳色 + 12 发型 + 6 服装）
+  // 3. 32x32 高多样化像素 RPG 角色头像（8 种族 + 十二星象元素像素特效 + 生灵动物特征）
   // =========================================================================
-  function drawAvatar(canvas, traveler) {
+  function drawFaunaAnimalFeatures(ctx, a, seed) {
+    const race = a.raceId || 'human';
+    // 已有兽耳或龙角则不重复叠画，改为补充灵动细节
+    if (race === 'beastkin' || race === 'dragonkin') return;
+    const hc = a.hairColor || '#6e4e38';
+    const hHi = a.hairHi || hc;
+    const variant = Math.abs(seed || 0) % 4;
+
+    if (variant === 0) {
+      // 灵巧狐耳 / 猫耳
+      px(ctx, 8, 3, hc, 4, 4);
+      px(ctx, 9, 2, hc, 2, 2);
+      px(ctx, 9, 4, '#f0a8b4', 2, 2);
+      px(ctx, 20, 3, hc, 4, 4);
+      px(ctx, 21, 2, hc, 2, 2);
+      px(ctx, 21, 4, '#f0a8b4', 2, 2);
+    } else if (variant === 1) {
+      // 竖起的长兔耳
+      px(ctx, 10, 1, hc, 3, 6);
+      px(ctx, 11, 2, '#f2b3bf', 1, 4);
+      px(ctx, 19, 1, hc, 3, 6);
+      px(ctx, 20, 2, '#f2b3bf', 1, 4);
+    } else if (variant === 2) {
+      // 森林小鹿角 + 一片嫩绿小叶
+      px(ctx, 8, 2, '#7d5638', 1, 5);
+      px(ctx, 6, 3, '#7d5638', 2, 1);
+      px(ctx, 7, 1, '#9e704b', 1, 2);
+      px(ctx, 23, 2, '#7d5638', 1, 5);
+      px(ctx, 24, 3, '#7d5638', 2, 1);
+      px(ctx, 24, 1, '#9e704b', 1, 2);
+      px(ctx, 25, 1, '#68cf5d', 2, 2);
+    } else {
+      // 圆润小熊耳 + 可爱浅胡须
+      px(ctx, 7, 4, hc, 4, 4);
+      px(ctx, 8, 5, '#e6b09c', 2, 2);
+      px(ctx, 21, 4, hc, 4, 4);
+      px(ctx, 22, 5, '#e6b09c', 2, 2);
+      px(ctx, 9, 17, hHi, 2, 1);
+      px(ctx, 21, 17, hHi, 2, 1);
+    }
+  }
+
+  function drawAspectAvatarOverlay(ctx, card, isCustom) {
+    if (!card || !card.aspect) return;
+    const aspId = card.aspect.id;
+    const tier = card.core ? card.core.tier : 1;
+    const coreName = card.core ? String(card.core.name || '') : '';
+    const strong = tier >= 3 || coreName.includes('惊雷') || coreName.includes('烈焰');
+
+    switch (aspId) {
+      case 'volt': {
+        // 掣电象（雷电）：人物两侧跃动明黄与天蓝电弧（如「惊雷」更密集！）
+        // 左侧黄色折线电弧
+        px(ctx, 3, 5, '#ffe033', 2, 1);
+        px(ctx, 2, 6, '#ffe033', 2, 2);
+        px(ctx, 4, 8, '#fff8a6', 2, 2);
+        px(ctx, 2, 10, '#ffe033', 2, 2);
+        px(ctx, 3, 12, '#ffffff', 1, 1);
+        // 左侧蓝色辅电弧
+        px(ctx, 1, 17, '#38b6ff', 2, 2);
+        px(ctx, 3, 19, '#99e6ff', 2, 2);
+        px(ctx, 2, 21, '#38b6ff', 2, 1);
+        // 右侧蓝黄交错电弧
+        px(ctx, 27, 4, '#38b6ff', 2, 2);
+        px(ctx, 26, 6, '#99e6ff', 2, 2);
+        px(ctx, 28, 8, '#38b6ff', 2, 2);
+        px(ctx, 26, 10, '#ffffff', 1, 1);
+        px(ctx, 28, 15, '#ffe033', 2, 2);
+        px(ctx, 26, 17, '#fff8a6', 2, 2);
+        px(ctx, 28, 19, '#ffe033', 2, 2);
+        if (strong) {
+          // 高阶雷电强化双弧与顶部火花
+          px(ctx, 5, 2, '#ffe033', 2, 1); px(ctx, 4, 3, '#38b6ff', 2, 1);
+          px(ctx, 25, 2, '#ffe033', 2, 1); px(ctx, 26, 13, '#38b6ff', 2, 1);
+          px(ctx, 4, 15, '#ffe033', 1, 2); px(ctx, 29, 12, '#ffffff', 1, 1);
+        }
+        break;
+      }
+      case 'ember': {
+        // 烬火象（火焰）：左右肩侧升腾红橙金三层像素烈焰 + 漂浮火星
+        // 左下火舌
+        px(ctx, 1, 23, '#d9381e', 4, 6);
+        px(ctx, 2, 20, '#ff7a21', 3, 5);
+        px(ctx, 3, 18, '#ffd947', 2, 4);
+        px(ctx, 3, 24, '#fff7bd', 1, 2);
+        // 右下火舌
+        px(ctx, 27, 23, '#d9381e', 4, 6);
+        px(ctx, 27, 20, '#ff7a21', 3, 5);
+        px(ctx, 27, 18, '#ffd947', 2, 4);
+        px(ctx, 28, 24, '#fff7bd', 1, 2);
+        // 上空火星
+        px(ctx, 4, 11, '#ff7a21', 1, 2); px(ctx, 3, 7, '#ffd947', 1, 1);
+        px(ctx, 27, 10, '#ff7a21', 1, 2); px(ctx, 28, 6, '#ffd947', 1, 1);
+        if (strong) {
+          px(ctx, 5, 15, '#ffd947', 1, 2); px(ctx, 26, 14, '#ff7a21', 1, 2);
+          px(ctx, 2, 14, '#fff7bd', 1, 1); px(ctx, 29, 13, '#fff7bd', 1, 1);
+        }
+        break;
+      }
+      case 'frost': {
+        // 霜镜像（冰雪）：左右浮动菱形冰晶与像素雪花
+        // 左上雪花
+        px(ctx, 3, 6, '#ffffff', 1, 3); px(ctx, 2, 7, '#8be4ff', 3, 1);
+        // 右上冰晶
+        px(ctx, 27, 5, '#42a8d9', 2, 4); px(ctx, 28, 6, '#d9f8ff', 1, 2);
+        // 左右下冰凌棱柱
+        px(ctx, 2, 18, '#42a8d9', 2, 5); px(ctx, 3, 17, '#ffffff', 1, 4);
+        px(ctx, 27, 19, '#8be4ff', 3, 1); px(ctx, 28, 18, '#ffffff', 1, 3);
+        px(ctx, 5, 13, '#d9f8ff', 1, 1); px(ctx, 26, 13, '#8be4ff', 1, 1);
+        break;
+      }
+      case 'fauna': {
+        // 万灵象（草木与生灵）：角落萌发翠绿嫩叶藤蔓 + 灵动小彩蝶/光点
+        // 左下绿叶藤蔓
+        px(ctx, 2, 23, '#3b8c42', 2, 5);
+        px(ctx, 1, 21, '#68cf5d', 3, 2);
+        px(ctx, 4, 24, '#8ee87b', 2, 2);
+        // 右下绿叶 + 小花蕾
+        px(ctx, 28, 22, '#3b8c42', 2, 6);
+        px(ctx, 27, 20, '#68cf5d', 3, 2);
+        px(ctx, 26, 23, '#8ee87b', 2, 2);
+        // 右上角像素小彩蝶（两翼+身躯）
+        px(ctx, 26, 6, '#ffe066', 2, 2);
+        px(ctx, 29, 6, '#ffe066', 2, 2);
+        px(ctx, 28, 6, '#6e4c2e', 1, 3);
+        px(ctx, 27, 8, '#ff9ec2', 1, 1);
+        px(ctx, 29, 8, '#ff9ec2', 1, 1);
+        // 左上悬浮微光嫩芽点
+        px(ctx, 3, 9, '#8ee87b', 2, 1); px(ctx, 4, 8, '#d9ffb8', 1, 1);
+        break;
+      }
+      case 'chrono': {
+        // 时砂象（时间）：右上角迷你金色沙漏 + 左侧漂浮金砂与指针刻度
+        px(ctx, 26, 4, '#c7922e', 5, 1);
+        px(ctx, 27, 5, '#ffe585', 3, 2);
+        px(ctx, 28, 7, '#fff7cc', 1, 1);
+        px(ctx, 27, 8, '#5eb59f', 3, 2);
+        px(ctx, 26, 10, '#c7922e', 5, 1);
+        // 左侧流逝金砂颗粒
+        px(ctx, 3, 7, '#ffe585', 2, 2);
+        px(ctx, 2, 13, '#5eb59f', 1, 2);
+        px(ctx, 4, 18, '#e8be46', 2, 1);
+        px(ctx, 27, 17, '#ffe585', 1, 2);
+        break;
+      }
+      case 'void': {
+        // 折空象（空间）：紫蓝裂隙折纹 + 悬浮异次元小方块
+        px(ctx, 2, 6, '#7952c7', 3, 3); px(ctx, 3, 7, '#e2d1ff', 1, 1);
+        px(ctx, 3, 15, '#4c2e85', 1, 5); px(ctx, 4, 16, '#b594ff', 1, 3);
+        px(ctx, 27, 7, '#4c2e85', 1, 5); px(ctx, 28, 8, '#b594ff', 1, 3);
+        px(ctx, 26, 18, '#7952c7', 3, 3); px(ctx, 27, 19, '#e2d1ff', 1, 1);
+        break;
+      }
+      case 'dream': {
+        // 织梦象（梦境）：左上弯月 + 右侧粉紫梦境气泡与星光
+        px(ctx, 3, 4, '#ffe585', 2, 4); px(ctx, 2, 5, '#ffe585', 1, 2); px(ctx, 4, 5, '#ffffff', 1, 1);
+        px(ctx, 27, 6, '#f294bd', 3, 3); px(ctx, 28, 7, '#fff0f7', 1, 1);
+        px(ctx, 26, 14, '#b894ff', 2, 2);
+        px(ctx, 3, 17, '#f294bd', 2, 2);
+        px(ctx, 28, 20, '#ffd1e8', 1, 1);
+        break;
+      }
+      case 'resonance': {
+        // 灵律象（音律声波）：右上八分音符 ♪ + 左侧碧青声波弧
+        px(ctx, 28, 5, '#3b8282', 1, 5);
+        px(ctx, 29, 5, '#68d4d4', 2, 2);
+        px(ctx, 26, 9, '#3b8282', 3, 2);
+        px(ctx, 27, 9, '#a8f5f5', 1, 1);
+        // 左侧音波脉动
+        px(ctx, 2, 10, '#47c9c9', 1, 5);
+        px(ctx, 4, 11, '#a8f5f5', 1, 3);
+        px(ctx, 27, 17, '#47c9c9', 1, 4);
+        px(ctx, 29, 16, '#ffe073', 1, 2);
+        break;
+      }
+      case 'gear': {
+        // 机巧象（机械齿轮）：左上与右下精致黄铜小齿轮
+        px(ctx, 2, 6, '#c78c38', 3, 3);
+        px(ctx, 3, 5, '#f2cc73', 1, 5);
+        px(ctx, 1, 7, '#f2cc73', 5, 1);
+        px(ctx, 3, 7, '#5c3b16', 1, 1);
+        // 右下齿轮
+        px(ctx, 27, 18, '#c78c38', 3, 3);
+        px(ctx, 28, 17, '#f2cc73', 1, 5);
+        px(ctx, 26, 19, '#f2cc73', 5, 1);
+        px(ctx, 28, 19, '#5c3b16', 1, 1);
+        px(ctx, 27, 8, '#ebe6dc', 2, 1); // 蒸汽微烟
+        break;
+      }
+      case 'umbra': {
+        // 渊印象（暗影）：左右底部升腾紫黑影丝 + 幽微魂火
+        px(ctx, 1, 22, '#2b223b', 3, 8);
+        px(ctx, 2, 18, '#5b4b7a', 2, 5);
+        px(ctx, 3, 15, '#b8a6e6', 1, 2);
+        px(ctx, 28, 22, '#2b223b', 3, 8);
+        px(ctx, 28, 18, '#5b4b7a', 2, 5);
+        px(ctx, 28, 15, '#b8a6e6', 1, 2);
+        px(ctx, 4, 8, '#d4c4ff', 1, 1); px(ctx, 27, 7, '#d4c4ff', 1, 1);
+        break;
+      }
+      case 'fate': {
+        // 天命象（命运）：四角金芒星辉 + 角落绯红命运丝线
+        px(ctx, 3, 5, '#f5c438', 1, 3); px(ctx, 2, 6, '#f5c438', 3, 1); px(ctx, 3, 6, '#ffffff', 1, 1);
+        px(ctx, 28, 6, '#f5c438', 1, 3); px(ctx, 27, 7, '#f5c438', 3, 1); px(ctx, 28, 7, '#ffffff', 1, 1);
+        pxLine(ctx, 1, 21, 5, 18, '#d94545');
+        pxLine(ctx, 26, 20, 30, 17, '#d94545');
+        break;
+      }
+      case 'axiom': {
+        // 界律象（公理几何）：边角金棕法阵准星与悬浮菱晶
+        px(ctx, 2, 3, '#c99c38', 3, 1); px(ctx, 2, 3, '#c99c38', 1, 3);
+        px(ctx, 27, 3, '#c99c38', 3, 1); px(ctx, 29, 3, '#c99c38', 1, 3);
+        px(ctx, 3, 16, '#e0b84c', 1, 3); px(ctx, 2, 17, '#fff3cc', 3, 1);
+        px(ctx, 28, 16, '#e0b84c', 1, 3); px(ctx, 27, 17, '#fff3cc', 3, 1);
+        break;
+      }
+    }
+
+    // 避免未使用参数警告
+    void isCustom;
+  }
+
+  function drawAvatar(canvas, traveler, card = null) {
     const customArt = traveler && (traveler.easterEggId || traveler.specialAvatar);
     if (customArt && window.RIFT_EASTER_EGGS) {
       window.RIFT_EASTER_EGGS.drawAvatar(canvas, customArt);
+      if (card) drawAspectAvatarOverlay(canvas.getContext('2d'), card, true);
       return;
     }
     const W = 32, H = 32;
@@ -1045,6 +1268,14 @@ window.RIFT_RENDER = (() => {
       px(ctx, 25, 18, '#d9f27e', 2, 2);
       px(ctx, 26, 18, '#ffffff', 1, 1);
       px(ctx, 8, 17, '#f7d968', 1, 1);
+    }
+
+    // 按超能力星象叠加动物特征（万灵象）与元素氛围特效（雷/火/冰/木/时/空/梦/音/机/影/命/律）
+    if (card && card.aspect) {
+      if (card.aspect.id === 'fauna') {
+        drawFaunaAnimalFeatures(ctx, a, card.seed || 0);
+      }
+      drawAspectAvatarOverlay(ctx, card, false);
     }
   }
 

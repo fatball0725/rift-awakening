@@ -336,7 +336,7 @@
       dossierStamp.classList.remove('show');
     }
 
-    window.RIFT_RENDER.drawAvatar(avatarCanvas, card.traveler);
+    window.RIFT_RENDER.drawAvatar(avatarCanvas, card.traveler, card);
   }
 
   function populateStep2(card) {
