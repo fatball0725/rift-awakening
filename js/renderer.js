@@ -832,11 +832,18 @@ window.RIFT_RENDER = (() => {
     void isCustom;
   }
 
+  function hasRarityAura(card) {
+    if (!card || !card.aspect) return false;
+    // 仅 R 级及以上（R / SR / SSR / UR / EX）显示元素特效与生灵动物特征；R 以下（N 寻常）保持纯粹头像
+    if (typeof card.rarityIndex === 'number') return card.rarityIndex >= 1;
+    return Boolean(card.rarity && card.rarity.id !== 'N');
+  }
+
   function drawAvatar(canvas, traveler, card = null) {
     const customArt = traveler && (traveler.easterEggId || traveler.specialAvatar);
     if (customArt && window.RIFT_EASTER_EGGS) {
       window.RIFT_EASTER_EGGS.drawAvatar(canvas, customArt);
-      if (card) drawAspectAvatarOverlay(canvas.getContext('2d'), card, true);
+      if (hasRarityAura(card)) drawAspectAvatarOverlay(canvas.getContext('2d'), card, true);
       return;
     }
     const W = 32, H = 32;
@@ -1270,8 +1277,8 @@ window.RIFT_RENDER = (() => {
       px(ctx, 8, 17, '#f7d968', 1, 1);
     }
 
-    // 按超能力星象叠加动物特征（万灵象）与元素氛围特效（雷/火/冰/木/时/空/梦/音/机/影/命/律）
-    if (card && card.aspect) {
+    // 仅 R 级及以上按超能力星象叠加动物特征（万灵象）与元素氛围特效（雷/火/冰/木/时/空/梦/音/机/影/命/律）
+    if (hasRarityAura(card)) {
       if (card.aspect.id === 'fauna') {
         drawFaunaAnimalFeatures(ctx, a, card.seed || 0);
       }
